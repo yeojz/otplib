@@ -76,9 +76,9 @@ const result = await verify({ secret, token, epochTolerance: 30 });
 
 ## FIPS 140 Environments
 
-otplib is not a cryptographic module and is not FIPS 140 validated. What it can do is hand every cryptographic operation to a module that is. On Node.js that module is OpenSSL's FIPS provider, reached through [`@otplib/plugin-crypto-node`](./plugins.md#otplib-plugin-crypto-node).
+otplib is not a cryptographic module and is not FIPS 140 validated. What it can do is hand its cryptographic operations to Node.js's OpenSSL through [`@otplib/plugin-crypto-node`](./plugins.md#otplib-plugin-crypto-node). Whether those operations run inside a validated module depends on your Node.js build, its OpenSSL version and configuration, not on otplib.
 
-Whether your deployment meets FIPS 140 depends on your runtime and its configuration, not on otplib. You are responsible for confirming that the OpenSSL build and FIPS provider you run are covered by a current CMVP certificate.
+You are responsible for confirming that the combination you run is covered by a current CMVP certificate. otplib has not verified any runtime and provider combination.
 
 ### Requirements
 
@@ -92,27 +92,46 @@ Whether your deployment meets FIPS 140 depends on your runtime and its configura
    const result = await verify({ secret, token, crypto });
    ```
 
-   With the class API, pass it once to the constructor (`new TOTP({ crypto })`).
+   With the class API, use `OTP`, which keeps the default Base32 plugin:
+
+   ```typescript
+   import { crypto } from "@otplib/plugin-crypto-node";
+   import { OTP } from "otplib";
+
+   const otp = new OTP({ crypto });
+   const token = await otp.generate({ secret });
+   ```
+
+   `TOTP` and `HOTP` have no default Base32 plugin. To use them with a Base32 secret, pass both: `new TOTP({ crypto, base32 })`.
 
 2. **Run Node.js against a FIPS provider.** Official Node.js binaries do not ship OpenSSL's FIPS provider. You need a Node.js build linked against a FIPS-enabled OpenSSL 3, which some Linux distributions provide, with the provider configured in `openssl.cnf`. Then start Node with `--enable-fips` or `--force-fips`. See the [Node.js FIPS documentation](https://nodejs.org/api/crypto.html#fips-mode).
 
-3. **Confirm FIPS mode in your own startup code.** Check this in your application rather than relying on a library to do it:
+3. **Check where HMAC is computed.** `@otplib/plugin-crypto-node` uses `createHmac()`. In Node.js 22 and 24, `createHmac()` goes through OpenSSL's legacy `HMAC_Init_ex` API. That API builds the HMAC in libcrypto, even when the digest it uses comes from the FIPS provider. So FIPS mode alone does not make the HMAC itself a FIPS provider operation. Confirm with your OpenSSL vendor or assessor whether this meets your requirements.
+
+4. **Test the configuration at startup.** `getFips()` returns `1` when OpenSSL's default properties include `fips=yes`. It does not show that a FIPS provider is loaded, or that it is a validated build. A process can report `getFips() === 1` and still fail every HMAC with `ERR_OSSL_EVP_UNSUPPORTED`. Check both, using the algorithm and secret length you actually configure:
 
    ```typescript
    import { getFips } from "node:crypto";
+   import { crypto } from "@otplib/plugin-crypto-node";
+   import { generate, generateSecret } from "otplib";
 
    if (getFips() !== 1) {
      throw new Error("FIPS mode is not enabled");
    }
-   ```
 
-   `getFips()` only reports that a FIPS provider is active. It does not prove that the provider is a validated build.
+   // Fails fast if the provider cannot compute this HMAC
+   await generate({
+     secret: generateSecret({ crypto, length: 20 }),
+     algorithm: "sha1",
+     crypto,
+   });
+   ```
 
 ### Algorithm and Key Notes
 
 - **SHA-1:** HMAC-SHA-1 is currently an approved FIPS algorithm, and it is the default because most authenticator apps expect it. NIST plans to retire SHA-1 by the end of 2030. If you control both ends, prefer `algorithm: "sha256"` or `"sha512"`.
 - **Key length:** some FIPS provider configurations reject HMAC keys shorter than 112 bits (14 bytes). The default guardrail already requires secrets of at least 16 bytes. If you lower `MIN_SECRET_BYTES`, keep it at 14 or above.
-- **Randomness:** `generateSecret` uses the crypto plugin's `randomBytes`. With the Node plugin in FIPS mode, secrets come from the provider's approved random number generator.
+- **Randomness:** `generateSecret` uses the crypto plugin's `randomBytes`. With the Node plugin, that is OpenSSL's random number generator. Whether it comes from the FIPS provider depends on your OpenSSL configuration.
 
 ## Further Reading
 
