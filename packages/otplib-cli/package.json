@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@otplib/core": "workspace:*",
+    "@otplib/plugin-crypto-node": "workspace:*",
     "commander": "^15.0.0",
     "otplib": "workspace:*"
   },

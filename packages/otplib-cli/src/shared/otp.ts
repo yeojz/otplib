@@ -1,3 +1,4 @@
+import { crypto } from "@otplib/plugin-crypto-node";
 import { generate, verify, createGuardrails } from "otplib";
 
 import type { OtpData } from "./types.js";
@@ -17,6 +18,7 @@ export async function generateOtp(
       algorithm: data.algorithm.toLowerCase() as "sha1" | "sha256" | "sha512",
       period: data.period,
       guardrails,
+      crypto,
     });
   }
 
@@ -27,6 +29,7 @@ export async function generateOtp(
     algorithm: data.algorithm.toLowerCase() as "sha1" | "sha256" | "sha512",
     counter: data.counter,
     guardrails,
+    crypto,
   });
 }
 
@@ -46,6 +49,7 @@ export async function verifyOtp(
       algorithm: data.algorithm.toLowerCase() as "sha1" | "sha256" | "sha512",
       period: data.period,
       guardrails,
+      crypto,
     });
     return result.valid;
   }
@@ -58,6 +62,7 @@ export async function verifyOtp(
     algorithm: data.algorithm.toLowerCase() as "sha1" | "sha256" | "sha512",
     counter: data.counter,
     guardrails,
+    crypto,
   });
   return result.valid;
 }
