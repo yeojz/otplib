@@ -317,4 +317,5 @@ aws secretsmanager get-secret-value --secret-id otp-secrets \
 - **Encryption**: `otplibx` uses AES-256-GCM authenticated encryption. The key is stored in `.env.keys` Never commit this file!
 - **Key management**: You can also set the key via the `OTPLIBX_ENCRYPTION_KEY` environment variable, which takes priority over the key file. This is useful for CI/CD pipelines.
 - **HOTP atomicity**: Counter updates for HOTP entries are not atomic. Avoid concurrent updates to the same HOTP entry from multiple processes.
+- **Crypto backend**: Both `otplib` and `otplibx` compute HOTP and TOTP with `@otplib/plugin-crypto-node`, so every cryptographic operation goes through Node's OpenSSL. On a Node.js build with a FIPS provider, run them with `NODE_OPTIONS=--force-fips` to keep all of it inside that provider. See [FIPS 140 Environments](./security.md#fips-140-environments).
 - **Guardrails**: By default, secrets shorter than 16 bytes or longer than 64 bytes are rejected. Use `guard update` to modify these limits if needed, but understand the security implications.
