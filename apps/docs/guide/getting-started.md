@@ -157,7 +157,7 @@ If you are permanently using passphrases or other non-Base32 strings, you can ei
 
 - Ensure you convert your secrets to bytes (Uint8Array)
 - OR use an alternative encoding plugin. See [Alternative encoding plugins](/guide/plugins.html#otplib-plugin-base32-alt)
-  :::
+:::
 
 ::: info Note on Google Authenticator vs RFC4648 (TOTP)
 
