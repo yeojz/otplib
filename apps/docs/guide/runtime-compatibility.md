@@ -136,7 +136,7 @@ The `generateSync` and `verifySync` methods (available in both Class and Functio
 They **will throw an error** if used with async-only plugins like:
 
 - `@otplib/plugin-crypto-web` (Web Crypto API is async only)
-  :::
+:::
 
 ## Runtime-Specific Notes
 
