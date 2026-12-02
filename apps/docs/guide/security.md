@@ -104,9 +104,21 @@ You are responsible for confirming that the combination you run is covered by a 
 
    `TOTP` and `HOTP` have no default Base32 plugin. To use them with a Base32 secret, pass both: `new TOTP({ crypto, base32 })`.
 
-2. **Run Node.js against a FIPS provider.** Official Node.js binaries do not ship OpenSSL's FIPS provider. You need a Node.js build linked against a FIPS-enabled OpenSSL 3, which some Linux distributions provide, with the provider configured in `openssl.cnf`. Then start Node with `--enable-fips` or `--force-fips`. See the [Node.js FIPS documentation](https://nodejs.org/api/crypto.html#fips-mode).
+2. **Load a FIPS provider into Node.js.** Node.js linked statically or dynamically with OpenSSL 3 can load a compatible FIPS provider at runtime, so you do not need a special Node.js build. Node.js does not ship the provider itself. In outline:
 
-3. **Check where HMAC is computed.** `@otplib/plugin-crypto-node` uses `createHmac()`. In Node.js 22 and 24, `createHmac()` goes through OpenSSL's legacy `HMAC_Init_ex` API. That API builds the HMAC in libcrypto, even when the digest it uses comes from the FIPS provider. So FIPS mode alone does not make the HMAC itself a FIPS provider operation. Confirm with your OpenSSL vendor or assessor whether this meets your requirements.
+   - Install an OpenSSL 3 FIPS provider and run `openssl fipsinstall` to generate its `fipsmodule.cnf`.
+   - Write an OpenSSL configuration file for Node.js that includes `fipsmodule.cnf`, activates the `fips` and `base` providers, and sets `default_properties = fips=yes`. Node.js reads the `nodejs_conf` section of this file.
+   - Point Node.js at it with `OPENSSL_CONF` or `--openssl-config`, and set `OPENSSL_MODULES` to the directory that holds the provider module.
+   - Start Node.js with `--enable-fips` or `--force-fips`. Both make Node.js exit if the `fips` provider fails its self-test.
+
+   The [Node.js FIPS mode documentation](https://nodejs.org/api/crypto.html#fips-mode) has a complete example configuration.
+
+3. **Check where HMAC is computed.** `@otplib/plugin-crypto-node` uses `createHmac()`, and which OpenSSL API that reaches depends on the Node.js version:
+
+   - **Node.js 24.19.0 and later** use OpenSSL's provider-based `EVP_MAC` API on OpenSSL 3 ([nodejs/node#63942](https://github.com/nodejs/node/pull/63942)), so the HMAC is computed by the loaded provider.
+   - **Earlier Node.js 24 releases, and Node.js 22 releases without a backport of that change,** use OpenSSL's legacy `HMAC_Init_ex` API. That API builds the HMAC in libcrypto, even when the digest it uses comes from the FIPS provider, so FIPS mode alone does not make the HMAC a provider operation.
+
+   On any version, confirm with your OpenSSL vendor or assessor that the provider you deploy, and the way Node.js uses it, meets your requirements.
 
 4. **Test the configuration at startup.** `getFips()` returns `1` when OpenSSL's default properties include `fips=yes`. It does not show that a FIPS provider is loaded, or that it is a validated build. A process can report `getFips() === 1` and still fail every HMAC with `ERR_OSSL_EVP_UNSUPPORTED`. Check both, using the algorithm and secret length you actually configure:
 
