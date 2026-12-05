@@ -44,7 +44,7 @@ This section focuses on package selection. For specific setup instructions for *
 import { crypto } from "@otplib/plugin-crypto-node";
 ```
 
-**Best for:** Server-side applications, CLI tools, scripts
+**Best for:** Server-side applications, CLI tools, scripts, and [FIPS 140 environments](./security.md#fips-140-environments)
 
 ### Browser Applications
 
