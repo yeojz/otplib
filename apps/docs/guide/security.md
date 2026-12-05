@@ -115,8 +115,8 @@ You are responsible for confirming that the combination you run is covered by a 
 
 3. **Check where HMAC is computed.** `@otplib/plugin-crypto-node` uses `createHmac()`, and which OpenSSL API that reaches depends on the Node.js version:
 
-   - **Node.js 24.19.0 and later** use OpenSSL's provider-based `EVP_MAC` API on OpenSSL 3 ([nodejs/node#63942](https://github.com/nodejs/node/pull/63942)), so the HMAC is computed by the loaded provider.
-   - **Earlier Node.js 24 releases, and Node.js 22 releases without a backport of that change,** use OpenSSL's legacy `HMAC_Init_ex` API. That API builds the HMAC in libcrypto, even when the digest it uses comes from the FIPS provider, so FIPS mode alone does not make the HMAC a provider operation.
+   - **Node.js 24.19.0 and later 24.x releases, and Node.js 26.4.0 and later,** use OpenSSL's provider-based `EVP_MAC` API on OpenSSL 3 ([nodejs/node#63942](https://github.com/nodejs/node/pull/63942)), so the HMAC is computed by the loaded provider.
+   - **Node.js 24 before 24.19.0, Node.js 26 before 26.4.0, and Node.js 22 releases without a backport of that change,** use OpenSSL's legacy `HMAC_Init_ex` API. That API builds the HMAC in libcrypto, even when the digest it uses comes from the FIPS provider, so FIPS mode alone does not make the HMAC a provider operation.
 
    On any version, confirm with your OpenSSL vendor or assessor that the provider you deploy, and the way Node.js uses it, meets your requirements.
 
