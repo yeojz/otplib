@@ -53,6 +53,7 @@ jobs:
             @otplib/totp
             @otplib/hotp
             @otplib/uri
+            @otplib/otp
             @otplib/plugin-base32-scure
             @otplib/plugin-crypto-noble
             @otplib/plugin-crypto-node

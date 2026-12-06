@@ -5,21 +5,16 @@
  * by injecting the test framework (describe, it, expect) and crypto plugin.
  */
 
-// Import actual function signatures using typeof
 import { TOTP } from "@otplib/totp";
 
 import { OTP } from "./class.ts";
-import {
-  generateSecret,
-  generateURI,
-  generate,
-  generateSync,
-  verify,
-  verifySync,
-} from "./functional.ts";
+import { generateSecret, generateURI } from "./functional.ts";
 
 import { AlgorithmUnsupportedError } from "@otplib/core";
 
+import type { OTPClassOptions } from "./class.ts";
+import type { VerifyResult } from "./functional.ts";
+import type { OTPGenerateOptions, OTPPlugins, OTPVerifyOptions } from "./types.ts";
 import type { CryptoPlugin, Base32Plugin, HashAlgorithm } from "@otplib/core";
 import type { TestContext } from "@repo/testing";
 import {
@@ -30,16 +25,24 @@ import {
   steamValidateToken,
 } from "@repo/testing";
 
+/**
+ * An option type with the plugins made optional
+ *
+ * The suite calls the API without plugins, so whoever runs it supplies them:
+ * `otplib` through its defaults, `@otplib/otp` by binding them in its test.
+ */
+type WithOptionalPlugins<T> = Omit<T, keyof OTPPlugins> & Partial<OTPPlugins>;
+
 export type OtplibTestContext = TestContext<CryptoPlugin, Base32Plugin> & {
   otplib: {
-    generateSecret: typeof generateSecret;
+    generateSecret: (options?: WithOptionalPlugins<Parameters<typeof generateSecret>[0]>) => string;
     generateURI: typeof generateURI;
-    generate: typeof generate;
-    generateSync: typeof generateSync;
-    verify: typeof verify;
-    verifySync: typeof verifySync;
+    generate: (options: WithOptionalPlugins<OTPGenerateOptions>) => Promise<string>;
+    generateSync: (options: WithOptionalPlugins<OTPGenerateOptions>) => string;
+    verify: (options: WithOptionalPlugins<OTPVerifyOptions>) => Promise<VerifyResult>;
+    verifySync: (options: WithOptionalPlugins<OTPVerifyOptions>) => VerifyResult;
     TOTP: typeof TOTP;
-    OTP: typeof OTP;
+    OTP: new (options?: WithOptionalPlugins<OTPClassOptions>) => OTP;
   };
 };
 

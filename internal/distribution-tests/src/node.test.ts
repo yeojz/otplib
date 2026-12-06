@@ -21,6 +21,7 @@ import {
 import { createHOTPDistributionTests } from "./hotp-test.js";
 import { createTOTPDistributionTests } from "./totp-test.js";
 import { createOtplibDistributionTests } from "./otplib-test.js";
+import { createOtpDistributionTests } from "./otp-test.js";
 import { createURIDistributionTests } from "./uri-test.js";
 
 const crypto = new NodeCryptoPlugin();
@@ -68,4 +69,13 @@ createOtplibDistributionTests({
     TOTP,
     OTP,
   },
+});
+
+// Run @otplib/otp distribution tests
+createOtpDistributionTests({
+  describe,
+  it,
+  expect,
+  crypto,
+  base32,
 });

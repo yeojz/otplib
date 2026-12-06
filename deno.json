@@ -7,6 +7,7 @@
     "@otplib/hotp": "./packages/hotp/dist/index.js",
     "@otplib/totp": "./packages/totp/dist/index.js",
     "@otplib/uri": "./packages/uri/dist/index.js",
+    "@otplib/otp": "./packages/otp/dist/index.js",
     "otplib": "./packages/otplib/dist/index.js",
     "@otplib/plugin-crypto-noble": "./packages/plugin-crypto-noble/dist/index.js",
     "@otplib/plugin-crypto-node": "./packages/plugin-crypto-node/dist/index.js",
