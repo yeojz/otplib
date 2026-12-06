@@ -326,6 +326,9 @@ importers:
       '@otplib/core':
         specifier: workspace:*
         version: link:../core
+      '@otplib/plugin-crypto-node':
+        specifier: workspace:*
+        version: link:../plugin-crypto-node
       commander:
         specifier: ^15.0.0
         version: 15.0.0

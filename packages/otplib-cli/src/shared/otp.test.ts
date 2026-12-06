@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
+import { NodeCryptoPlugin } from "@otplib/plugin-crypto-node";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { generateOtp, verifyOtp } from "./otp.js";
 import type { TotpData, HotpData } from "./types.js";
 import { TEST_SECRET_RFC_BASE32, TEST_SECRET_PARSE_BASE32 } from "@repo/testing";
@@ -179,5 +180,52 @@ describe("verifyOtp", () => {
 
     expect(valid).toBe(true);
     vi.useRealTimers();
+  });
+});
+
+describe("crypto backend", () => {
+  const totp: TotpData = {
+    type: "totp",
+    secret: TEST_SECRET_RFC_BASE32,
+    digits: 6,
+    algorithm: "SHA1",
+    period: 30,
+  };
+
+  const hotp: HotpData = {
+    type: "hotp",
+    secret: TEST_SECRET_RFC_BASE32,
+    digits: 6,
+    algorithm: "SHA1",
+    counter: 0,
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // Token assertions alone cannot catch a fallback to the default plugin:
+  // every crypto plugin produces the same RFC output.
+  test.each([
+    ["TOTP", totp],
+    ["HOTP", hotp],
+  ])("generates %s with the Node crypto plugin", async (_, entry) => {
+    const hmac = vi.spyOn(NodeCryptoPlugin.prototype, "hmac");
+
+    await generateOtp(entry);
+
+    expect(hmac).toHaveBeenCalled();
+  });
+
+  test.each([
+    ["TOTP", totp],
+    ["HOTP", hotp],
+  ])("verifies %s with the Node crypto plugin", async (_, entry) => {
+    const token = await generateOtp(entry);
+    const hmac = vi.spyOn(NodeCryptoPlugin.prototype, "hmac");
+
+    await verifyOtp(entry, token);
+
+    expect(hmac).toHaveBeenCalled();
   });
 });
