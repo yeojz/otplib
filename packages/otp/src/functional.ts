@@ -88,7 +88,9 @@ export function generateSecret(options: {
    */
   base32: Base32Plugin;
 }): string {
-  const { crypto, base32, length = 20 } = options;
+  // Plain JavaScript callers can omit the options. Let that reach the plugin
+  // checks in core, which throw the documented errors, not a TypeError here.
+  const { crypto, base32, length = 20 } = options ?? ({} as Partial<typeof options>);
 
   return generateSecretCore({ crypto, base32, length });
 }
