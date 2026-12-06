@@ -366,15 +366,18 @@ importers:
       '@otplib/core':
         specifier: workspace:*
         version: link:../core
+      '@otplib/otp':
+        specifier: workspace:*
+        version: link:../otp
+      '@otplib/plugin-base32-scure':
+        specifier: workspace:*
+        version: link:../plugin-base32-scure
       '@otplib/plugin-crypto-node':
         specifier: workspace:*
         version: link:../plugin-crypto-node
       commander:
         specifier: ^15.0.0
         version: 15.0.0
-      otplib:
-        specifier: workspace:*
-        version: link:../otplib
     devDependencies:
       '@repo/build-config':
         specifier: workspace:*
