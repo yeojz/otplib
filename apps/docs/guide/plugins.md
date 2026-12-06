@@ -38,6 +38,10 @@ const validCrypto = new NodeCryptoPlugin();
 This section focuses on package selection. For specific setup instructions for **Deno** (using `npm:` specifiers) or **Bun**, please refer to the [Runtime Compatibility](./runtime-compatibility) guide.
 :::
 
+::: tip Keeping the default plugins out
+`otplib` always installs `@otplib/plugin-crypto-noble` and `@otplib/plugin-base32-scure`, even when you pass other plugins. To install only the plugins you choose, use [`@otplib/otp`](./getting-started.md#without-default-plugins), which has the same API without defaults.
+:::
+
 ### Node.js Applications
 
 ```typescript

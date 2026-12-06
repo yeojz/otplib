@@ -11,7 +11,7 @@ otplib is designed to work across multiple JavaScript runtimes. This guide cover
 | `@otplib/plugin-crypto-noble` | Alternative     | **Recommended** | **Recommended** |
 | `@otplib/plugin-crypto-web`   | Alternative     | Alternative     | **Recommended** |
 
-> **Core packages** include: `otplib`, `@otplib/core`, `@otplib/hotp`, `@otplib/totp`, `@otplib/uri`, `@otplib/plugin-base32-scure`
+> **Core packages** include: `otplib`, `@otplib/otp`, `@otplib/core`, `@otplib/hotp`, `@otplib/totp`, `@otplib/uri`, `@otplib/plugin-base32-scure`
 
 ## Recommended Plugins by Runtime
 
