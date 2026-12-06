@@ -13,7 +13,11 @@ import {
   verifySync as verifySyncCore,
 } from "@otplib/otp";
 
-import { withDefaultPlugins } from "./defaults.js";
+import {
+  withDefaultGenerateOptions,
+  withDefaultSecretOptions,
+  withDefaultVerifyOptions,
+} from "./defaults.js";
 
 import type { OTPGenerateOptions, OTPVerifyOptions, OTPStrategy } from "./types.js";
 import type { CryptoPlugin, Base32Plugin, Digits, HashAlgorithm } from "@otplib/core";
@@ -66,7 +70,7 @@ export function generateSecret(options?: {
    */
   base32?: Base32Plugin;
 }): string {
-  return generateSecretCore(withDefaultPlugins(options ?? {}));
+  return generateSecretCore(withDefaultSecretOptions(options));
 }
 
 /**
@@ -171,7 +175,7 @@ export function generateURI(options: {
  * ```
  */
 export async function generate(options: OTPGenerateOptions): Promise<string> {
-  return generateCore(withDefaultPlugins(options));
+  return generateCore(withDefaultGenerateOptions(options));
 }
 
 /**
@@ -195,7 +199,7 @@ export async function generate(options: OTPGenerateOptions): Promise<string> {
  * ```
  */
 export function generateSync(options: OTPGenerateOptions): string {
-  return generateSyncCore(withDefaultPlugins(options));
+  return generateSyncCore(withDefaultGenerateOptions(options));
 }
 
 /**
@@ -248,7 +252,7 @@ export function generateSync(options: OTPGenerateOptions): string {
  * ```
  */
 export async function verify(options: OTPVerifyOptions): Promise<VerifyResult> {
-  return verifyCore(withDefaultPlugins(options));
+  return verifyCore(withDefaultVerifyOptions(options));
 }
 
 /**
@@ -273,5 +277,5 @@ export async function verify(options: OTPVerifyOptions): Promise<VerifyResult> {
  * ```
  */
 export function verifySync(options: OTPVerifyOptions): VerifyResult {
-  return verifySyncCore(withDefaultPlugins(options));
+  return verifySyncCore(withDefaultVerifyOptions(options));
 }

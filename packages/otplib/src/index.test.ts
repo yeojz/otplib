@@ -170,3 +170,86 @@ describe("default plugins", () => {
     expect(hmac).not.toHaveBeenCalled();
   });
 });
+
+describe("options exposed through getters", () => {
+  // Classes expose options through accessors on the prototype, often backed by
+  // private fields. A spread copies only own enumerable properties, so it would
+  // drop every one of these fields.
+  const secret = TEST_SECRET_GUARDRAILS;
+  const epoch = 1_700_000_000;
+  const timeStep = Math.floor(epoch / 30);
+
+  it("OTP reads strategy and guardrails from getters", async () => {
+    class ClassOptions {
+      #strict = createGuardrails({ MIN_SECRET_BYTES: 100, MAX_SECRET_BYTES: 200 });
+      get strategy() {
+        return "hotp" as const;
+      }
+      get guardrails() {
+        return this.#strict;
+      }
+    }
+
+    const otp = new OTP(new ClassOptions());
+
+    expect(otp.getStrategy()).toBe("hotp");
+    await expect(otp.generate({ secret, counter: 0 })).rejects.toThrow();
+  });
+
+  it("generate reads every option from getters", async () => {
+    class GenerateOptions {
+      #secret = secret;
+      get secret() {
+        return this.#secret;
+      }
+      get strategy() {
+        return "hotp" as const;
+      }
+      get counter() {
+        return 5;
+      }
+      get digits() {
+        return 8 as const;
+      }
+    }
+
+    const expected = await generate({ secret, strategy: "hotp", counter: 5, digits: 8 });
+
+    await expect(generate(new GenerateOptions())).resolves.toBe(expected);
+    expect(generateSync(new GenerateOptions())).toBe(expected);
+  });
+
+  it("verify reads afterTimeStep from a getter", async () => {
+    const token = await generate({ secret, epoch });
+
+    class VerifyOptions {
+      get secret() {
+        return secret;
+      }
+      get token() {
+        return token;
+      }
+      get epoch() {
+        return epoch;
+      }
+      get afterTimeStep() {
+        return timeStep;
+      }
+    }
+
+    await expect(verify({ secret, token, epoch })).resolves.toMatchObject({ valid: true });
+    await expect(verify(new VerifyOptions())).resolves.toMatchObject({ valid: false });
+    expect(verifySync(new VerifyOptions())).toMatchObject({ valid: false });
+  });
+
+  it("generateSecret reads length from a getter", () => {
+    class SecretOptions {
+      get length() {
+        return 32;
+      }
+    }
+
+    expect(generateSecret(new SecretOptions())).toHaveLength(generateSecret({ length: 32 }).length);
+    expect(generateSecret(new SecretOptions()).length).not.toBe(generateSecret().length);
+  });
+});
