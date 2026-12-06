@@ -141,12 +141,51 @@ jobs:
       - name: Build packages
         run: pnpm run build
 
+      # npm can only attach a trusted publisher to a package that already
+      # exists, so a package's first publish needs a token. Set NPM_TOKEN on
+      # the production environment for that release only. Without it, this
+      # step fails before anything is published, rather than leaving a
+      # partial release with dependents missing.
+      - name: Check first-time packages
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          missing=""
+          for manifest in packages/*/package.json; do
+            if [ "$(jq -r '.private // false' "$manifest")" = "true" ]; then
+              continue
+            fi
+            name=$(jq -r '.name' "$manifest")
+            if ! npm view "$name" name > /dev/null 2>&1; then
+              missing="$missing $name"
+            fi
+          done
+
+          if [ -z "$missing" ]; then
+            echo "All packages exist on npm; publishing with OIDC only."
+            exit 0
+          fi
+
+          echo "Not yet on npm:$missing"
+          if [ -z "$NPM_TOKEN" ]; then
+            echo "::error::First publish of$missing needs the NPM_TOKEN secret on the production environment"
+            exit 1
+          fi
+
+          # pnpm expands ${NPM_TOKEN} from the user-level .npmrc, so the
+          # token itself is never written to disk.
+          printf '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n' > "$HOME/.npmrc"
+
       # Auth is via npm trusted publishing (OIDC): id-token: write above lets
       # pnpm exchange the workflow's OIDC token for a short-lived publish
-      # token, so no NPM_TOKEN secret is required. pnpm 11 no longer reads
-      # npm_config_* environment variables, so provenance is requested with an
-      # explicit --provenance flag in the release script.
+      # token for each package. Only where that exchange fails, for a package
+      # with no trusted publisher yet, does pnpm fall back to NPM_TOKEN from
+      # the step above. pnpm 11 no longer reads npm_config_* environment
+      # variables, so provenance is requested with an explicit --provenance
+      # flag in the release script.
       - name: Publish to npm
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: pnpm run release:packages
 
       - name: Trigger smoke tests
