@@ -3,7 +3,7 @@ import { normalizeHashAlgorithm } from "@otplib/core";
 import { decodePayload } from "./types.js";
 
 import type { HotpData, OtpAlgorithm, OtpData, OtpDigits, ParsedEntry } from "./types.js";
-import type { OTPGuardrailsConfig } from "otplib";
+import type { OTPGuardrailsConfig } from "@otplib/core";
 
 type JsonInput = {
   secret: string;
