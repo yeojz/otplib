@@ -42,6 +42,8 @@ bun add otplib
 deno install npm:otplib
 ```
 
+`otplib` includes `@otplib/plugin-crypto-noble` and `@otplib/plugin-base32-scure` as default plugins. To pick your own plugins without installing these, use [`@otplib/otp`](https://www.npmjs.com/package/@otplib/otp), which has the same API with the plugins required.
+
 ### CDN / Script Tag
 
 A self-contained IIFE build is available for use directly in browsers via a `<script>` tag:

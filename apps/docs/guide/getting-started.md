@@ -37,6 +37,22 @@ npm install @otplib/plugin-base32-scure
 npm install @otplib/core
 ```
 
+### Without Default Plugins
+
+`otplib` installs `@otplib/plugin-crypto-noble` and `@otplib/plugin-base32-scure` as its defaults. To choose your own plugins and keep the defaults out of your dependency tree, install `@otplib/otp` instead. It has the same API, with `crypto` and `base32` required:
+
+```bash
+npm install @otplib/otp @otplib/plugin-crypto-node @otplib/plugin-base32-scure
+```
+
+```typescript
+import { generate } from "@otplib/otp";
+import { crypto } from "@otplib/plugin-crypto-node";
+import { base32 } from "@otplib/plugin-base32-scure";
+
+const token = await generate({ secret, crypto, base32 });
+```
+
 ### CDN / Script Tag
 
 For quick prototyping or environments without a bundler, use the IIFE build directly in the browser:
