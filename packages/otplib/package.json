@@ -92,7 +92,7 @@
   },
   "dependencies": {
     "@otplib/core": "workspace:*",
-    "@otplib/uri": "workspace:*",
+    "@otplib/otp": "workspace:*",
     "@otplib/hotp": "workspace:*",
     "@otplib/totp": "workspace:*",
     "@otplib/plugin-crypto-noble": "workspace:*",

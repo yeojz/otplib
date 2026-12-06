@@ -22,6 +22,7 @@ import {
 import { createHOTPDistributionTests } from "./hotp-test.ts";
 import { createTOTPDistributionTests } from "./totp-test.ts";
 import { createOtplibDistributionTests } from "./otplib-test.ts";
+import { createOtpDistributionTests } from "./otp-test.ts";
 import { createURIDistributionTests } from "./uri-test.ts";
 
 const crypto = new NobleCryptoPlugin();
@@ -69,4 +70,13 @@ createOtplibDistributionTests({
     TOTP,
     OTP,
   },
+});
+
+// Run @otplib/otp distribution tests
+createOtpDistributionTests({
+  describe,
+  it,
+  expect,
+  crypto,
+  base32,
 });
