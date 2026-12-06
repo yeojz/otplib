@@ -76,6 +76,11 @@ describe("missing plugins", () => {
   const noCrypto = undefined as unknown as CryptoPlugin;
   const noBase32 = undefined as unknown as Base32Plugin;
 
+  it("generateSecret throws CryptoPluginMissingError when called with no options", () => {
+    const unchecked = generateSecret as unknown as () => string;
+    expect(() => unchecked()).toThrow(CryptoPluginMissingError);
+  });
+
   it("generateSecret throws CryptoPluginMissingError without crypto", () => {
     expect(() => generateSecret({ crypto: noCrypto, base32 })).toThrow(CryptoPluginMissingError);
   });
