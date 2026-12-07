@@ -53,9 +53,14 @@ Leaving out either plugin is a type error. In plain JavaScript, `new OTP()` with
 
 ## Differences from `otplib`
 
+If you are moving from `otplib`, these differences can change your imports or types:
+
 - `crypto` and `base32` are required everywhere `otplib` makes them optional.
+- Only the package root is exported. There are no `./functional` or `./class` subpaths, so import everything from `@otplib/otp`.
 - No browser global bundle. Use an ES module build instead.
 - The plugin classes (`NobleCryptoPlugin`, `ScureBase32Plugin`) are not re-exported. Import plugins from their own packages.
+- `OTPPlugins` (both plugins required) is exported in place of `OTPAuthOptions` (both plugins optional).
+- `VerifyResult` is the TOTP or HOTP result union that `verify` returns. `otplib`'s root export of the same name is the TOTP result only.
 
 Everything else, including options, defaults for algorithm, digits and period, guardrails, hooks and errors, is the same.
 
