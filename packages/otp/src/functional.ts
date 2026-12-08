@@ -1,4 +1,9 @@
-import { generateSecret as generateSecretCore, ConfigurationError } from "@otplib/core";
+import {
+  generateSecret as generateSecretCore,
+  ConfigurationError,
+  requireBase32Plugin,
+  requireCryptoPlugin,
+} from "@otplib/core";
 import {
   generate as generateHOTP,
   generateSync as generateHOTPSync,
@@ -88,9 +93,12 @@ export function generateSecret(options: {
    */
   base32: Base32Plugin;
 }): string {
-  // Plain JavaScript callers can omit the options. Let that reach the plugin
-  // checks in core, which throw the documented errors, not a TypeError here.
-  const { crypto, base32, length = 20 } = options ?? ({} as Partial<typeof options>);
+  // Plain JavaScript callers can omit the options. Report the missing plugin
+  // with the documented error rather than failing to destructure `undefined`.
+  const given: Partial<NonNullable<typeof options>> = options ?? {};
+  const { crypto, base32, length = 20 } = given;
+  requireCryptoPlugin(crypto);
+  requireBase32Plugin(base32);
 
   return generateSecretCore({ crypto, base32, length });
 }

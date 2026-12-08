@@ -308,12 +308,8 @@ export class OTP {
   constructor(options: OTPClassOptions) {
     // Plain JavaScript callers can call `new OTP()`; report the missing
     // plugin rather than failing to destructure `undefined`.
-    const {
-      strategy = "totp",
-      crypto,
-      base32,
-      guardrails,
-    } = options ?? ({} as Partial<OTPClassOptions>);
+    const given: Partial<OTPClassOptions> = options ?? {};
+    const { strategy = "totp", crypto, base32, guardrails } = given;
     requireCryptoPlugin(crypto);
     requireBase32Plugin(base32);
 
