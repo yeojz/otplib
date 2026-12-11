@@ -14,4 +14,4 @@ COPY . .
 RUN pnpm install --frozen-lockfile
 
 # Default command (can be overridden)
-CMD ["bun", "test", "packages/*/src/*.bun.test.ts"]
+CMD ["pnpm", "test:dist-bun"]
