@@ -199,7 +199,7 @@ export function generateURI(options: {
  *   crypto,
  *   base32,
  * });
- * // Returns: '123456'
+ * // Returns a 6-digit string, e.g. '123456'
  * ```
  *
  * @example HOTP
@@ -305,51 +305,57 @@ export function generateSync(options: OTPGenerateOptions): string {
  *
  * @example TOTP
  * ```ts
- * import { generateSecret, verify } from '@otplib/otp';
+ * import { generate, generateSecret, verify } from '@otplib/otp';
  * import { crypto } from '@otplib/plugin-crypto-node';
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
  * const secret = generateSecret({ crypto, base32 });
+ * const token = await generate({ secret, crypto, base32 });
  * const result = await verify({
  *   secret,
  *   crypto,
  *   base32,
- *   token: '123456',
+ *   token,
  * });
- * // Returns: { valid: true, delta: 0 }
+ * // Returns: { valid: true, delta: 0, epoch: ..., timeStep: ... }
  * ```
  *
  * @example HOTP
  * ```ts
- * import { generateSecret, verify } from '@otplib/otp';
+ * import { generate, generateSecret, verify } from '@otplib/otp';
  * import { crypto } from '@otplib/plugin-crypto-node';
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
  * const secret = generateSecret({ crypto, base32 });
+ * const token = await generate({ secret, crypto, base32, strategy: 'hotp', counter: 0 });
  * const result = await verify({
  *   secret,
  *   crypto,
  *   base32,
- *   token: '123456',
+ *   token,
  *   strategy: 'hotp',
  *   counter: 0,
  * });
+ * // Returns: { valid: true, delta: 0 }
  * ```
  *
  * @example With epochTolerance for TOTP
  * ```ts
- * import { generateSecret, verify } from '@otplib/otp';
+ * import { generate, generateSecret, verify } from '@otplib/otp';
  * import { crypto } from '@otplib/plugin-crypto-node';
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
  * const secret = generateSecret({ crypto, base32 });
+ * // A token from the previous 30-second step, as a slow user might enter it
+ * const token = await generate({ secret, crypto, base32, epoch: Date.now() / 1000 - 30 });
  * const result = await verify({
  *   secret,
  *   crypto,
  *   base32,
- *   token: '123456',
+ *   token,
  *   epochTolerance: 30,
  * });
+ * // Returns: { valid: true, delta: -1, ... }
  * ```
  */
 export async function verify(options: OTPVerifyOptions): Promise<VerifyResult> {
@@ -391,17 +397,19 @@ export async function verify(options: OTPVerifyOptions): Promise<VerifyResult> {
  *
  * @example
  * ```ts
- * import { generateSecret, verifySync } from '@otplib/otp';
+ * import { generateSecret, generateSync, verifySync } from '@otplib/otp';
  * import { crypto } from '@otplib/plugin-crypto-node';
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
  * const secret = generateSecret({ crypto, base32 });
+ * const token = generateSync({ secret, crypto, base32 });
  * const result = verifySync({
  *   secret,
  *   crypto,
  *   base32,
- *   token: '123456',
+ *   token,
  * });
+ * // Returns: { valid: true, delta: 0, ... }
  * ```
  */
 export function verifySync(options: OTPVerifyOptions): VerifyResult {
