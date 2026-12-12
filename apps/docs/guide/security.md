@@ -89,10 +89,11 @@ You are responsible for confirming that the combination you run is covered by a 
    ```
 
    ```typescript
-   import { generate, verify } from "@otplib/otp";
+   import { generateSecret, generate, verify } from "@otplib/otp";
    import { crypto } from "@otplib/plugin-crypto-node";
    import { base32 } from "@otplib/plugin-base32-scure";
 
+   const secret = generateSecret({ crypto, base32 });
    const token = await generate({ secret, crypto, base32 });
    const result = await verify({ secret, token, crypto, base32 });
    ```

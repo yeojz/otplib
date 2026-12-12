@@ -46,10 +46,11 @@ npm install @otplib/otp @otplib/plugin-crypto-node @otplib/plugin-base32-scure
 ```
 
 ```typescript
-import { generate } from "@otplib/otp";
+import { generateSecret, generate } from "@otplib/otp";
 import { crypto } from "@otplib/plugin-crypto-node";
 import { base32 } from "@otplib/plugin-base32-scure";
 
+const secret = generateSecret({ crypto, base32 });
 const token = await generate({ secret, crypto, base32 });
 ```
 
