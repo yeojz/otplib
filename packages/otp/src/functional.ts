@@ -73,7 +73,7 @@ function executeByStrategy<T>(
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
  * const secret = generateSecret({ crypto, base32 });
- * // Returns: 'JBSWY3DPEHPK3PXP'
+ * // Returns a 32-character Base32 string, e.g. 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
  * ```
  */
 export function generateSecret(options: {
@@ -120,7 +120,7 @@ export function generateSecret(options: {
  * const uri = generateURI({
  *   issuer: 'ACME Co',
  *   label: 'john@example.com',
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
  * });
  * // Returns: 'otpauth://totp/ACME%20Co:john%40example.com?secret=...'
  * ```
@@ -133,7 +133,7 @@ export function generateSecret(options: {
  *   strategy: 'hotp',
  *   issuer: 'ACME Co',
  *   label: 'john@example.com',
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
  *   counter: 5,
  * });
  * // Returns: 'otpauth://hotp/ACME%20Co:john%40example.com?secret=...&counter=5'
@@ -189,12 +189,13 @@ export function generateURI(options: {
  *
  * @example TOTP
  * ```ts
- * import { generate } from '@otplib/otp';
+ * import { generateSecret, generate } from '@otplib/otp';
  * import { crypto } from '@otplib/plugin-crypto-node';
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
+ * const secret = generateSecret({ crypto, base32 });
  * const token = await generate({
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret,
  *   crypto,
  *   base32,
  * });
@@ -203,12 +204,13 @@ export function generateURI(options: {
  *
  * @example HOTP
  * ```ts
- * import { generate } from '@otplib/otp';
+ * import { generateSecret, generate } from '@otplib/otp';
  * import { crypto } from '@otplib/plugin-crypto-node';
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
+ * const secret = generateSecret({ crypto, base32 });
  * const token = await generate({
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret,
  *   crypto,
  *   base32,
  *   strategy: 'hotp',
@@ -252,12 +254,13 @@ export async function generate(options: OTPGenerateOptions): Promise<string> {
  *
  * @example
  * ```ts
- * import { generateSync } from '@otplib/otp';
+ * import { generateSecret, generateSync } from '@otplib/otp';
  * import { crypto } from '@otplib/plugin-crypto-node';
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
+ * const secret = generateSecret({ crypto, base32 });
  * const token = generateSync({
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret,
  *   crypto,
  *   base32,
  * });
@@ -302,12 +305,13 @@ export function generateSync(options: OTPGenerateOptions): string {
  *
  * @example TOTP
  * ```ts
- * import { verify } from '@otplib/otp';
+ * import { generateSecret, verify } from '@otplib/otp';
  * import { crypto } from '@otplib/plugin-crypto-node';
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
+ * const secret = generateSecret({ crypto, base32 });
  * const result = await verify({
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret,
  *   crypto,
  *   base32,
  *   token: '123456',
@@ -317,12 +321,13 @@ export function generateSync(options: OTPGenerateOptions): string {
  *
  * @example HOTP
  * ```ts
- * import { verify } from '@otplib/otp';
+ * import { generateSecret, verify } from '@otplib/otp';
  * import { crypto } from '@otplib/plugin-crypto-node';
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
+ * const secret = generateSecret({ crypto, base32 });
  * const result = await verify({
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret,
  *   crypto,
  *   base32,
  *   token: '123456',
@@ -333,12 +338,13 @@ export function generateSync(options: OTPGenerateOptions): string {
  *
  * @example With epochTolerance for TOTP
  * ```ts
- * import { verify } from '@otplib/otp';
+ * import { generateSecret, verify } from '@otplib/otp';
  * import { crypto } from '@otplib/plugin-crypto-node';
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
+ * const secret = generateSecret({ crypto, base32 });
  * const result = await verify({
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret,
  *   crypto,
  *   base32,
  *   token: '123456',
@@ -385,12 +391,13 @@ export async function verify(options: OTPVerifyOptions): Promise<VerifyResult> {
  *
  * @example
  * ```ts
- * import { verifySync } from '@otplib/otp';
+ * import { generateSecret, verifySync } from '@otplib/otp';
  * import { crypto } from '@otplib/plugin-crypto-node';
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
+ * const secret = generateSecret({ crypto, base32 });
  * const result = verifySync({
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret,
  *   crypto,
  *   base32,
  *   token: '123456',

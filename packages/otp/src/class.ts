@@ -277,7 +277,8 @@ export type OTPURIGenerateOptions = {
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
  * const otp = new OTP({ strategy: 'hotp', crypto, base32 });
- * const token = await otp.generate({ secret: 'ABC123', counter: 0 });
+ * const secret = otp.generateSecret();
+ * const token = await otp.generate({ secret, counter: 0 });
  * ```
  *
  * @example Generating otpauth:// URI for authenticator apps
@@ -290,7 +291,7 @@ export type OTPURIGenerateOptions = {
  * const uri = otp.generateURI({
  *   issuer: 'MyApp',
  *   label: 'user@example.com',
- *   secret: 'ABC123',
+ *   secret: otp.generateSecret(),
  * });
  * ```
  */
