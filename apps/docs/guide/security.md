@@ -82,27 +82,25 @@ You are responsible for confirming that the combination you run is covered by a 
 
 ### Requirements
 
-1. **Use the Node crypto plugin.** The default plugin in `otplib`, `@otplib/plugin-crypto-noble`, is a pure JavaScript implementation and is not a validated module. Pass the Node plugin explicitly:
+1. **Use `@otplib/otp` with the Node crypto plugin.** The `otplib` package depends on `@otplib/plugin-crypto-noble`, a pure JavaScript implementation that is not a validated module. It is installed and loaded even when you pass another plugin. [`@otplib/otp`](https://www.npmjs.com/package/@otplib/otp) has the same API with no default plugins, so noble is never installed:
 
-   ```typescript
-   import { crypto } from "@otplib/plugin-crypto-node";
-   import { generate, verify } from "otplib";
-
-   const token = await generate({ secret, crypto });
-   const result = await verify({ secret, token, crypto });
+   ```bash
+   npm install @otplib/otp @otplib/plugin-crypto-node @otplib/plugin-base32-scure
    ```
 
-   With the class API, use `OTP`, which keeps the default Base32 plugin:
-
    ```typescript
+   import { generateSecret, generate, verify } from "@otplib/otp";
    import { crypto } from "@otplib/plugin-crypto-node";
-   import { OTP } from "otplib";
+   import { base32 } from "@otplib/plugin-base32-scure";
 
-   const otp = new OTP({ crypto });
-   const token = await otp.generate({ secret });
+   const secret = generateSecret({ crypto, base32 });
+   const token = await generate({ secret, crypto, base32 });
+   const result = await verify({ secret, token, crypto, base32 });
    ```
 
-   `TOTP` and `HOTP` have no default Base32 plugin. To use them with a Base32 secret, pass both: `new TOTP({ crypto, base32 })`.
+   With the class API, pass the plugins once to the constructor: `new OTP({ crypto, base32 })`.
+
+   If you already use `otplib`, passing `crypto` from `@otplib/plugin-crypto-node` on every call keeps the HMAC in OpenSSL, but noble stays in your dependency tree.
 
 2. **Load a FIPS provider into Node.js.** Node.js linked statically or dynamically with OpenSSL 3 can load a compatible FIPS provider at runtime, so you do not need a special Node.js build. Node.js does not ship the provider itself. In outline:
 
@@ -124,8 +122,9 @@ You are responsible for confirming that the combination you run is covered by a 
 
    ```typescript
    import { getFips } from "node:crypto";
+   import { generate, generateSecret } from "@otplib/otp";
    import { crypto } from "@otplib/plugin-crypto-node";
-   import { generate, generateSecret } from "otplib";
+   import { base32 } from "@otplib/plugin-base32-scure";
 
    if (getFips() !== 1) {
      throw new Error("FIPS mode is not enabled");
@@ -133,9 +132,10 @@ You are responsible for confirming that the combination you run is covered by a 
 
    // Fails fast if the provider cannot compute this HMAC
    await generate({
-     secret: generateSecret({ crypto, length: 20 }),
+     secret: generateSecret({ crypto, base32, length: 20 }),
      algorithm: "sha1",
      crypto,
+     base32,
    });
    ```
 

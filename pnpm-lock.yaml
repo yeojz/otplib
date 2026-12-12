@@ -156,6 +156,9 @@ importers:
       '@otplib/hotp':
         specifier: workspace:*
         version: link:../../packages/hotp
+      '@otplib/otp':
+        specifier: workspace:*
+        version: link:../../packages/otp
       '@otplib/plugin-base32-scure':
         specifier: workspace:*
         version: link:../../packages/plugin-base32-scure
@@ -284,6 +287,43 @@ importers:
         specifier: 'catalog:'
         version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.0))
 
+  packages/otp:
+    dependencies:
+      '@otplib/core':
+        specifier: workspace:*
+        version: link:../core
+      '@otplib/hotp':
+        specifier: workspace:*
+        version: link:../hotp
+      '@otplib/totp':
+        specifier: workspace:*
+        version: link:../totp
+      '@otplib/uri':
+        specifier: workspace:*
+        version: link:../uri
+    devDependencies:
+      '@otplib/plugin-base32-scure':
+        specifier: workspace:*
+        version: link:../plugin-base32-scure
+      '@otplib/plugin-crypto-noble':
+        specifier: workspace:*
+        version: link:../plugin-crypto-noble
+      '@repo/build-config':
+        specifier: workspace:*
+        version: link:../../internal/build-config
+      '@repo/testing':
+        specifier: workspace:*
+        version: link:../../internal/testing
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.7(tsx@4.23.15)(typescript@6.0.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.0))
+
   packages/otplib:
     dependencies:
       '@otplib/core':
@@ -292,6 +332,9 @@ importers:
       '@otplib/hotp':
         specifier: workspace:*
         version: link:../hotp
+      '@otplib/otp':
+        specifier: workspace:*
+        version: link:../otp
       '@otplib/plugin-base32-scure':
         specifier: workspace:*
         version: link:../plugin-base32-scure
@@ -301,9 +344,6 @@ importers:
       '@otplib/totp':
         specifier: workspace:*
         version: link:../totp
-      '@otplib/uri':
-        specifier: workspace:*
-        version: link:../uri
     devDependencies:
       '@repo/build-config':
         specifier: workspace:*
@@ -326,15 +366,18 @@ importers:
       '@otplib/core':
         specifier: workspace:*
         version: link:../core
+      '@otplib/otp':
+        specifier: workspace:*
+        version: link:../otp
+      '@otplib/plugin-base32-scure':
+        specifier: workspace:*
+        version: link:../plugin-base32-scure
       '@otplib/plugin-crypto-node':
         specifier: workspace:*
         version: link:../plugin-crypto-node
       commander:
         specifier: ^15.0.0
         version: 15.0.0
-      otplib:
-        specifier: workspace:*
-        version: link:../otplib
     devDependencies:
       '@repo/build-config':
         specifier: workspace:*

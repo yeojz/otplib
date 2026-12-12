@@ -58,7 +58,9 @@ jobs:
             @otplib/plugin-crypto-node
           )
           deadline=$((SECONDS + 900))
-          for pkg in "${packages[@]}"; do
+
+          wait_for() {
+            local pkg="$1"
             until npm view "${pkg}@${OTPLIB_VERSION}" version > /dev/null 2>&1; do
               if (( SECONDS >= deadline )); then
                 echo "::error::Timed out waiting for ${pkg}@${OTPLIB_VERSION} to appear on npm"
@@ -68,7 +70,18 @@ jobs:
               sleep 30
             done
             echo "Found ${pkg}@${OTPLIB_VERSION}"
+          }
+
+          for pkg in "${packages[@]}"; do
+            wait_for "$pkg"
           done
+
+          # Releases before @otplib/otp existed can still be smoke tested, so
+          # wait for it only when the selected otplib release depends on it.
+          deps=$(npm view "otplib@${OTPLIB_VERSION}" dependencies --json)
+          if jq -e 'has("@otplib/otp")' <<< "$deps" > /dev/null; then
+            wait_for @otplib/otp
+          fi
 
       - name: Install dependencies
         run: npm install

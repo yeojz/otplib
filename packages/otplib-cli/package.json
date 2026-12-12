@@ -37,9 +37,10 @@
   },
   "dependencies": {
     "@otplib/core": "workspace:*",
+    "@otplib/otp": "workspace:*",
+    "@otplib/plugin-base32-scure": "workspace:*",
     "@otplib/plugin-crypto-node": "workspace:*",
-    "commander": "^15.0.0",
-    "otplib": "workspace:*"
+    "commander": "^15.0.0"
   },
   "devDependencies": {
     "@repo/build-config": "workspace:*",

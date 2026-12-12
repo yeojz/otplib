@@ -1,9 +1,11 @@
 /**
  * otplib tests for Node.js/Vitest
  *
- * Uses the shared test suite with NobleCryptoPlugin and ScureBase32Plugin.
+ * Uses the shared @otplib/otp test suite, relying on this package's default
+ * plugins wherever the suite leaves them out.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { OTP as BaseOTP } from "@otplib/otp";
 import { NobleCryptoPlugin } from "@otplib/plugin-crypto-noble";
 import { ScureBase32Plugin } from "@otplib/plugin-base32-scure";
 import { TOTP } from "@otplib/totp";
@@ -26,7 +28,8 @@ import {
   createGuardrails,
 } from "./index.js";
 import { TEST_SECRET_GUARDRAILS } from "@repo/testing";
-import { createOtplibTests } from "./index-test.ts";
+// The shared suite lives with the API it tests, in @otplib/otp
+import { createOtplibTests } from "../../otp/src/index-test.ts";
 
 describe("error exports", () => {
   it("re-exports the relevant @otplib/core error constructors", () => {
@@ -130,5 +133,123 @@ describe("guardrails integration", () => {
     await expect(otp.generate({ secret, guardrails: lenientGuardrails })).resolves.toBeTypeOf(
       "string",
     );
+  });
+});
+
+describe("default plugins", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("OTP extends the @otplib/otp class", () => {
+    expect(new OTP()).toBeInstanceOf(BaseOTP);
+  });
+
+  it("uses the noble crypto plugin when none is given", async () => {
+    const hmac = vi.spyOn(NobleCryptoPlugin.prototype, "hmac");
+
+    const token = await generate({ secret: TEST_SECRET_GUARDRAILS });
+    await verify({ secret: TEST_SECRET_GUARDRAILS, token });
+    generateSync({ secret: TEST_SECRET_GUARDRAILS });
+    await new OTP().generate({ secret: TEST_SECRET_GUARDRAILS });
+
+    expect(hmac).toHaveBeenCalledTimes(4);
+  });
+
+  it("uses the given crypto plugin instead of the default", async () => {
+    const hmac = vi.spyOn(NobleCryptoPlugin.prototype, "hmac");
+    const custom = {
+      name: "custom",
+      hmac: () => new Uint8Array(20),
+      randomBytes: (length: number) => new Uint8Array(length),
+      constantTimeEqual: (a: string | Uint8Array, b: string | Uint8Array) => a === b,
+    };
+
+    await generate({ secret: TEST_SECRET_GUARDRAILS, crypto: custom });
+
+    expect(hmac).not.toHaveBeenCalled();
+  });
+});
+
+describe("options exposed through getters", () => {
+  // Classes expose options through accessors on the prototype, often backed by
+  // private fields. A spread copies only own enumerable properties, so it would
+  // drop every one of these fields.
+  const secret = TEST_SECRET_GUARDRAILS;
+  const epoch = 1_700_000_000;
+  const timeStep = Math.floor(epoch / 30);
+
+  it("OTP reads strategy and guardrails from getters", async () => {
+    class ClassOptions {
+      #strict = createGuardrails({ MIN_SECRET_BYTES: 100, MAX_SECRET_BYTES: 200 });
+      get strategy() {
+        return "hotp" as const;
+      }
+      get guardrails() {
+        return this.#strict;
+      }
+    }
+
+    const otp = new OTP(new ClassOptions());
+
+    expect(otp.getStrategy()).toBe("hotp");
+    await expect(otp.generate({ secret, counter: 0 })).rejects.toThrow();
+  });
+
+  it("generate reads every option from getters", async () => {
+    class GenerateOptions {
+      #secret = secret;
+      get secret() {
+        return this.#secret;
+      }
+      get strategy() {
+        return "hotp" as const;
+      }
+      get counter() {
+        return 5;
+      }
+      get digits() {
+        return 8 as const;
+      }
+    }
+
+    const expected = await generate({ secret, strategy: "hotp", counter: 5, digits: 8 });
+
+    await expect(generate(new GenerateOptions())).resolves.toBe(expected);
+    expect(generateSync(new GenerateOptions())).toBe(expected);
+  });
+
+  it("verify reads afterTimeStep from a getter", async () => {
+    const token = await generate({ secret, epoch });
+
+    class VerifyOptions {
+      get secret() {
+        return secret;
+      }
+      get token() {
+        return token;
+      }
+      get epoch() {
+        return epoch;
+      }
+      get afterTimeStep() {
+        return timeStep;
+      }
+    }
+
+    await expect(verify({ secret, token, epoch })).resolves.toMatchObject({ valid: true });
+    await expect(verify(new VerifyOptions())).resolves.toMatchObject({ valid: false });
+    expect(verifySync(new VerifyOptions())).toMatchObject({ valid: false });
+  });
+
+  it("generateSecret reads length from a getter", () => {
+    class SecretOptions {
+      get length() {
+        return 32;
+      }
+    }
+
+    expect(generateSecret(new SecretOptions())).toHaveLength(generateSecret({ length: 32 }).length);
+    expect(generateSecret(new SecretOptions()).length).not.toBe(generateSecret().length);
   });
 });
