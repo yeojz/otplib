@@ -38,8 +38,8 @@ import type { OTPGuardrails } from "@otplib/core";
  * });
  *
  * const secret = totp.generateSecret();
- * const token = await totp.generate();
- * const isValid = await totp.verify(token);
+ * const token = await totp.generate({ secret });
+ * const isValid = await totp.verify(token, { secret });
  * ```
  */
 export class TOTP {
@@ -172,7 +172,7 @@ export class TOTP {
    * const totp = new TOTP({
    *   label: 'user@example.com',
    *   issuer: 'MyApp',
-   *   secret: 'JBSWY3DPEHPK3PXP',
+   *   secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
    *   crypto: new NodeCryptoPlugin(),
    *   base32: new ScureBase32Plugin(),
    * });
@@ -191,7 +191,7 @@ export class TOTP {
    * const uri = totp.toURI({
    *   label: 'user@example.com',
    *   issuer: 'MyApp',
-   *   secret: 'JBSWY3DPEHPK3PXP',
+   *   secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
    * });
    * ```
    */

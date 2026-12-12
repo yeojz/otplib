@@ -69,12 +69,13 @@ function executeByStrategy<T>(
  * import { generateSecret } from 'otplib';
  *
  * const secret = generateSecret();
- * // Returns: 'JBSWY3DPEHPK3PXP'
+ * // Returns: 'VEU6XVSREPYRM22PLEI5ST3MPJA3CY4F' (32 characters)
  * ```
  *
  * @example With custom plugins
  * ```ts
- * import { generateSecret, NodeCryptoPlugin } from 'otplib';
+ * import { generateSecret } from 'otplib';
+ * import { NodeCryptoPlugin } from '@otplib/plugin-crypto-node';
  *
  * const secret = generateSecret({
  *   crypto: new NodeCryptoPlugin(),
@@ -120,7 +121,7 @@ export function generateSecret(options?: {
  * const uri = generateURI({
  *   issuer: 'ACME Co',
  *   label: 'john@example.com',
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
  * });
  * // Returns: 'otpauth://totp/ACME%20Co:john%40example.com?secret=...'
  * ```
@@ -133,7 +134,7 @@ export function generateSecret(options?: {
  *   strategy: 'hotp',
  *   issuer: 'ACME Co',
  *   label: 'john@example.com',
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
  *   counter: 5,
  * });
  * // Returns: 'otpauth://hotp/ACME%20Co:john%40example.com?secret=...&counter=5'
@@ -189,20 +190,20 @@ export function generateURI(options: {
  *
  * @example TOTP
  * ```ts
- * import { generate } from 'otplib';
+ * import { generate, generateSecret } from 'otplib';
  *
- * const token = await generate({
- *   secret: 'JBSWY3DPEHPK3PXP',
- * });
+ * const secret = generateSecret();
+ * const token = await generate({ secret });
  * // Returns: '123456'
  * ```
  *
  * @example HOTP
  * ```ts
- * import { generate } from 'otplib';
+ * import { generate, generateSecret } from 'otplib';
  *
+ * const secret = generateSecret();
  * const token = await generate({
- *   secret: 'JBSWY3DPEHPK3PXP',
+ *   secret,
  *   strategy: 'hotp',
  *   counter: 0,
  * });
@@ -210,12 +211,12 @@ export function generateURI(options: {
  *
  * @example With custom plugins
  * ```ts
- * import { generate, NodeCryptoPlugin } from 'otplib';
+ * import { generate, generateSecret } from 'otplib';
+ * import { NodeCryptoPlugin } from '@otplib/plugin-crypto-node';
  *
- * const token = await generate({
- *   secret: 'JBSWY3DPEHPK3PXP',
- *   crypto: new NodeCryptoPlugin(),
- * });
+ * const crypto = new NodeCryptoPlugin();
+ * const secret = generateSecret({ crypto });
+ * const token = await generate({ secret, crypto });
  * ```
  */
 export async function generate(options: OTPGenerateOptions): Promise<string> {
@@ -254,11 +255,10 @@ export async function generate(options: OTPGenerateOptions): Promise<string> {
  *
  * @example
  * ```ts
- * import { generateSync } from 'otplib';
+ * import { generateSecret, generateSync } from 'otplib';
  *
- * const token = generateSync({
- *   secret: 'JBSWY3DPEHPK3PXP',
- * });
+ * const secret = generateSecret();
+ * const token = generateSync({ secret });
  * ```
  */
 export function generateSync(options: OTPGenerateOptions): string {
@@ -300,22 +300,23 @@ export function generateSync(options: OTPGenerateOptions): string {
  *
  * @example TOTP
  * ```ts
- * import { verify } from 'otplib';
+ * import { generate, generateSecret, verify } from 'otplib';
  *
- * const result = await verify({
- *   secret: 'JBSWY3DPEHPK3PXP',
- *   token: '123456',
- * });
+ * const secret = generateSecret();
+ * const token = await generate({ secret });
+ * const result = await verify({ secret, token });
  * // Returns: { valid: true, delta: 0 }
  * ```
  *
  * @example HOTP
  * ```ts
- * import { verify } from 'otplib';
+ * import { generate, generateSecret, verify } from 'otplib';
  *
+ * const secret = generateSecret();
+ * const token = await generate({ secret, strategy: 'hotp', counter: 0 });
  * const result = await verify({
- *   secret: 'JBSWY3DPEHPK3PXP',
- *   token: '123456',
+ *   secret,
+ *   token,
  *   strategy: 'hotp',
  *   counter: 0,
  * });
@@ -323,13 +324,17 @@ export function generateSync(options: OTPGenerateOptions): string {
  *
  * @example With epochTolerance for TOTP
  * ```ts
- * import { verify, NodeCryptoPlugin } from 'otplib';
+ * import { generate, generateSecret, verify } from 'otplib';
+ * import { NodeCryptoPlugin } from '@otplib/plugin-crypto-node';
  *
+ * const crypto = new NodeCryptoPlugin();
+ * const secret = generateSecret({ crypto });
+ * const token = await generate({ secret, crypto });
  * const result = await verify({
- *   secret: 'JBSWY3DPEHPK3PXP',
- *   token: '123456',
+ *   secret,
+ *   token,
  *   epochTolerance: 30,
- *   crypto: new NodeCryptoPlugin(),
+ *   crypto,
  * });
  * ```
  */
@@ -372,12 +377,11 @@ export async function verify(options: OTPVerifyOptions): Promise<VerifyResult> {
  *
  * @example
  * ```ts
- * import { verifySync } from 'otplib';
+ * import { generateSecret, generateSync, verifySync } from 'otplib';
  *
- * const result = verifySync({
- *   secret: 'JBSWY3DPEHPK3PXP',
- *   token: '123456',
- * });
+ * const secret = generateSecret();
+ * const token = generateSync({ secret });
+ * const result = verifySync({ secret, token });
  * ```
  */
 export function verifySync(options: OTPVerifyOptions): VerifyResult {

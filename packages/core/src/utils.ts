@@ -884,7 +884,7 @@ export function normalizeSecret(
  *   crypto: new NodeCryptoPlugin(),
  *   base32: new ScureBase32Plugin(),
  * });
- * // Returns: 'JBSWY3DPEHPK3PXP...' (32 characters)
+ * // Returns: 'VEU6XVSREPYRM22PLEI5ST3MPJA3CY4F' (32 characters)
  * ```
  *
  * @example Custom length

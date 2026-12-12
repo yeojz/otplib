@@ -269,7 +269,8 @@ export type OTPURIGenerateOptions = {
  * import { OTP } from 'otplib';
  *
  * const otp = new OTP({ strategy: 'hotp' });
- * const token = await otp.generate({ secret: 'ABC123', counter: 0 });
+ * const secret = otp.generateSecret();
+ * const token = await otp.generate({ secret, counter: 0 });
  * ```
  *
  * @example Generating otpauth:// URI for authenticator apps
@@ -280,7 +281,7 @@ export type OTPURIGenerateOptions = {
  * const uri = otp.generateURI({
  *   issuer: 'MyApp',
  *   label: 'user@example.com',
- *   secret: 'ABC123',
+ *   secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
  * });
  * ```
  */
