@@ -19,7 +19,7 @@ import {
   generateURI as functionalGenerateURI,
 } from "./functional.js";
 
-import type { OTPStrategy } from "./functional.js";
+import type { OTPStrategy, VerifyResult } from "./functional.js";
 import type {
   CryptoPlugin,
   Digits,
@@ -28,14 +28,6 @@ import type {
   OTPGuardrails,
   OTPHooks,
 } from "@otplib/core";
-import type { VerifyResult as HOTPVerifyResult } from "@otplib/hotp";
-import type { VerifyResult as TOTPVerifyResult } from "@otplib/totp";
-
-/**
- * Combined verify result that works for both TOTP and HOTP
- */
-export type VerifyResult = TOTPVerifyResult | HOTPVerifyResult;
-
 /**
  * Options for the OTP class
  */
@@ -264,10 +256,12 @@ export type OTPURIGenerateOptions = {
  * // Create OTP instance with TOTP strategy (default)
  * const otp = new OTP({ strategy: 'totp', crypto, base32 });
  *
- * // Generate and verify
+ * // Generate and verify, at one timestamp so both use the same time step
  * const secret = otp.generateSecret();
- * const token = await otp.generate({ secret });
- * const result = await otp.verify({ secret, token });
+ * const epoch = Math.floor(Date.now() / 1000);
+ * const token = await otp.generate({ secret, epoch });
+ * const result = await otp.verify({ secret, token, epoch });
+ * // Returns: { valid: true, delta: 0, ... }
  * ```
  *
  * @example With HOTP strategy
