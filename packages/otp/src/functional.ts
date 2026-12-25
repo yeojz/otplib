@@ -310,12 +310,15 @@ export function generateSync(options: OTPGenerateOptions): string {
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
  * const secret = generateSecret({ crypto, base32 });
- * const token = await generate({ secret, crypto, base32 });
+ * // One timestamp for both calls, so they can't fall in different time steps
+ * const epoch = Math.floor(Date.now() / 1000);
+ * const token = await generate({ secret, crypto, base32, epoch });
  * const result = await verify({
  *   secret,
  *   crypto,
  *   base32,
  *   token,
+ *   epoch,
  * });
  * // Returns: { valid: true, delta: 0, epoch: ..., timeStep: ... }
  * ```
@@ -346,13 +349,15 @@ export function generateSync(options: OTPGenerateOptions): string {
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
  * const secret = generateSecret({ crypto, base32 });
+ * const epoch = Math.floor(Date.now() / 1000);
  * // A token from the previous 30-second step, as a slow user might enter it
- * const token = await generate({ secret, crypto, base32, epoch: Date.now() / 1000 - 30 });
+ * const token = await generate({ secret, crypto, base32, epoch: epoch - 30 });
  * const result = await verify({
  *   secret,
  *   crypto,
  *   base32,
  *   token,
+ *   epoch,
  *   epochTolerance: 30,
  * });
  * // Returns: { valid: true, delta: -1, ... }
@@ -402,12 +407,15 @@ export async function verify(options: OTPVerifyOptions): Promise<VerifyResult> {
  * import { base32 } from '@otplib/plugin-base32-scure';
  *
  * const secret = generateSecret({ crypto, base32 });
- * const token = generateSync({ secret, crypto, base32 });
+ * // One timestamp for both calls, so they can't fall in different time steps
+ * const epoch = Math.floor(Date.now() / 1000);
+ * const token = generateSync({ secret, crypto, base32, epoch });
  * const result = verifySync({
  *   secret,
  *   crypto,
  *   base32,
  *   token,
+ *   epoch,
  * });
  * // Returns: { valid: true, delta: 0, ... }
  * ```
