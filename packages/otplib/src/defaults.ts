@@ -34,16 +34,36 @@ type WithOptionalPlugins<T> = Omit<T, keyof OTPPlugins> & {
   readonly base32?: Base32Plugin;
 };
 
+type OptionalPlugins = {
+  readonly crypto?: CryptoPlugin;
+  readonly base32?: Base32Plugin;
+};
+
+// otplib has always treated a `null` plugin differently by path, and these
+// helpers keep that. generate and verify fill `null` with the default.
+// generateSecret, functional or on the class, fills only `undefined`, so a
+// `null` plugin reaches the plugin check and throws
+// CryptoPluginMissingError or Base32PluginMissingError.
+
 /**
  * The caller's plugins, or the defaults where they are `null` or `undefined`
  */
-function pluginsOrDefaults(options: {
-  readonly crypto?: CryptoPlugin;
-  readonly base32?: Base32Plugin;
-}): OTPPlugins {
+function pluginsOrDefaults(options: OptionalPlugins): OTPPlugins {
   return {
     crypto: options.crypto ?? defaultCrypto,
     base32: options.base32 ?? defaultBase32,
+  };
+}
+
+/**
+ * The caller's plugins, or the defaults where they are `undefined`
+ *
+ * A `null` plugin is passed through, so the plugin check rejects it.
+ */
+export function secretPluginsOrDefaults(options: OptionalPlugins): OTPPlugins {
+  return {
+    crypto: options.crypto === undefined ? defaultCrypto : options.crypto,
+    base32: options.base32 === undefined ? defaultBase32 : options.base32,
   };
 }
 
@@ -52,12 +72,10 @@ function pluginsOrDefaults(options: {
 // would drop fields that come from a getter on a class or from a prototype.
 
 export function withDefaultSecretOptions(
-  options:
-    | { readonly length?: number; readonly crypto?: CryptoPlugin; readonly base32?: Base32Plugin }
-    | undefined,
+  options: ({ readonly length?: number } & OptionalPlugins) | undefined,
 ): { length?: number } & OTPPlugins {
   const given = options ?? {};
-  return { length: given.length, ...pluginsOrDefaults(given) };
+  return { length: given.length, ...secretPluginsOrDefaults(given) };
 }
 
 export function withDefaultClassOptions(

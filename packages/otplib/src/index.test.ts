@@ -17,6 +17,8 @@ import {
 import {
   AlgorithmError,
   AlgorithmUnsupportedError,
+  Base32PluginMissingError,
+  CryptoPluginMissingError,
   HMACError,
   generateSecret,
   generateURI,
@@ -168,6 +170,52 @@ describe("default plugins", () => {
     await generate({ secret: TEST_SECRET_GUARDRAILS, crypto: custom });
 
     expect(hmac).not.toHaveBeenCalled();
+  });
+});
+
+// otplib has always treated a `null` plugin differently by path. generate and
+// verify fall back to the default, while generateSecret, functional or on the
+// class, passes it to the plugin check, which rejects it.
+describe("null plugins", () => {
+  const nullPlugin = null as unknown as undefined;
+
+  it("generateSecret rejects a null crypto or Base32 plugin", () => {
+    expect(() => generateSecret({ crypto: nullPlugin })).toThrow(CryptoPluginMissingError);
+    expect(() => generateSecret({ base32: nullPlugin })).toThrow(Base32PluginMissingError);
+  });
+
+  it("generateSecret still uses the defaults when the options are null", () => {
+    expect(generateSecret(null as unknown as undefined)).toMatch(/^[A-Z2-7]{32}$/);
+  });
+
+  it("the OTP class's generateSecret rejects a null crypto or Base32 plugin", () => {
+    expect(() => new OTP({ crypto: nullPlugin }).generateSecret()).toThrow(
+      CryptoPluginMissingError,
+    );
+    expect(() => new OTP({ base32: nullPlugin }).generateSecret()).toThrow(
+      Base32PluginMissingError,
+    );
+  });
+
+  it("generate and verify use the defaults for a null plugin, functional and on the class", async () => {
+    const options = { secret: TEST_SECRET_GUARDRAILS, crypto: nullPlugin, base32: nullPlugin };
+    const token = await generate(options);
+
+    expect(generateSync(options)).toBe(token);
+    expect((await verify({ ...options, token })).valid).toBe(true);
+    expect(verifySync({ ...options, token }).valid).toBe(true);
+
+    const otp = new OTP({ crypto: nullPlugin, base32: nullPlugin });
+    expect(await otp.generate({ secret: TEST_SECRET_GUARDRAILS })).toBe(token);
+    expect((await otp.verify({ secret: TEST_SECRET_GUARDRAILS, token })).valid).toBe(true);
+  });
+
+  it("the OTP class's generateSecret uses the plugins it was given", () => {
+    const randomBytes = vi.fn((length: number) => new Uint8Array(length));
+    const crypto = { ...new NobleCryptoPlugin(), name: "custom", randomBytes } as never;
+
+    expect(new OTP({ crypto }).generateSecret(16)).toBe("A".repeat(26));
+    expect(randomBytes).toHaveBeenCalledWith(16);
   });
 });
 

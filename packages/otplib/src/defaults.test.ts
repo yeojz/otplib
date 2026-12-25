@@ -3,6 +3,7 @@ import { createGuardrails } from "@otplib/core";
 import {
   defaultCrypto,
   defaultBase32,
+  secretPluginsOrDefaults,
   withDefaultClassOptions,
   withDefaultGenerateOptions,
   withDefaultSecretOptions,
@@ -45,6 +46,23 @@ describe("defaults", () => {
       });
     });
 
+    it("withDefaultSecretOptions passes a null plugin through for the plugin check", () => {
+      expect(withDefaultSecretOptions({ crypto: noPlugin, base32: noPlugin })).toEqual({
+        length: undefined,
+        crypto: null,
+        base32: null,
+      });
+    });
+
+    it("secretPluginsOrDefaults fills only undefined plugins", () => {
+      expect(secretPluginsOrDefaults({})).toEqual({ crypto: defaultCrypto, base32: defaultBase32 });
+      expect(secretPluginsOrDefaults({ crypto: noPlugin })).toEqual({
+        crypto: null,
+        base32: defaultBase32,
+      });
+      expect(secretPluginsOrDefaults({ crypto, base32 })).toEqual({ crypto, base32 });
+    });
+
     it("withDefaultSecretOptions keeps the length and plugins the caller gives", () => {
       expect(withDefaultSecretOptions({ length: 32, crypto, base32 })).toEqual({
         length: 32,
@@ -53,7 +71,7 @@ describe("defaults", () => {
       });
     });
 
-    it("withDefaultClassOptions fills both plugins when they are null", () => {
+    it("withDefaultClassOptions fills both plugins when they are null, for generate and verify", () => {
       const result = withDefaultClassOptions({ crypto: noPlugin, base32: noPlugin });
       expect(result.crypto).toBe(defaultCrypto);
       expect(result.base32).toBe(defaultBase32);

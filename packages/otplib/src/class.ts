@@ -6,9 +6,9 @@
  * plugins filled in for any the caller leaves out.
  */
 
-import { OTP as BaseOTP } from "@otplib/otp";
+import { OTP as BaseOTP, generateSecret } from "@otplib/otp";
 
-import { withDefaultClassOptions } from "./defaults.js";
+import { secretPluginsOrDefaults, withDefaultClassOptions } from "./defaults.js";
 
 import type { CryptoPlugin, Base32Plugin } from "@otplib/core";
 import type {
@@ -81,7 +81,24 @@ export type OTPClassOptions = Omit<BaseOTPClassOptions, keyof OTPPlugins> & {
  * ```
  */
 export class OTP extends BaseOTP {
+  // generate and verify use the defaults for a `null` plugin, but
+  // generateSecret has always rejected one, so it keeps its own copy.
+  readonly #secretPlugins: OTPPlugins;
+
   constructor(options: OTPClassOptions = {}) {
     super(withDefaultClassOptions(options));
+    this.#secretPlugins = secretPluginsOrDefaults(options);
+  }
+
+  /**
+   * Generate a random Base32-encoded secret
+   *
+   * @param length - Number of random bytes to generate (default: 20)
+   * @returns Base32-encoded secret
+   * @throws {CryptoPluginMissingError} If the crypto plugin was given as `null`
+   * @throws {Base32PluginMissingError} If the Base32 plugin was given as `null`
+   */
+  override generateSecret(length: number = 20): string {
+    return generateSecret({ ...this.#secretPlugins, length });
   }
 }
