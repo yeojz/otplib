@@ -59,29 +59,45 @@ jobs:
           )
           deadline=$((SECONDS + 900))
 
-          wait_for() {
-            local pkg="$1"
-            until npm view "${pkg}@${OTPLIB_VERSION}" version > /dev/null 2>&1; do
-              if (( SECONDS >= deadline )); then
-                echo "::error::Timed out waiting for ${pkg}@${OTPLIB_VERSION} to appear on npm"
-                exit 1
-              fi
-              echo "Waiting for ${pkg}@${OTPLIB_VERSION}..."
-              sleep 30
-            done
-            echo "Found ${pkg}@${OTPLIB_VERSION}"
+          # Prints the newest version matching a spec, or nothing. A range
+          # can match several versions, which npm view returns as an array.
+          resolve() {
+            local out
+            out=$(npm view "$1" version --json 2> /dev/null) || return 0
+            jq -r 'if type == "array" then last else . end | strings' <<< "$out" 2> /dev/null || true
           }
 
-          for pkg in "${packages[@]}"; do
-            wait_for "$pkg"
-          done
+          wait_for() {
+            local spec="$1" found
+            until found=$(resolve "$spec") && [ -n "$found" ]; do
+              if (( SECONDS >= deadline )); then
+                echo "::error::Timed out waiting for ${spec} to appear on npm"
+                exit 1
+              fi
+              echo "Waiting for ${spec}..."
+              sleep 30
+            done
+            echo "Found ${spec} (${found})"
+          }
 
-          # Releases before @otplib/otp existed can still be smoke tested, so
-          # wait for it only when the selected otplib release depends on it.
-          deps=$(npm view "otplib@${OTPLIB_VERSION}" dependencies --json)
-          if jq -e 'has("@otplib/otp")' <<< "$deps" > /dev/null; then
-            wait_for @otplib/otp
-          fi
+          # Pin the release under test to one version, then wait for each
+          # package at the version that release asks for. A tag such as
+          # latest would also match an older or placeholder version of a
+          # dependency, so the dependency's own tag can't be trusted.
+          wait_for "otplib@${OTPLIB_VERSION}"
+          release=$(resolve "otplib@${OTPLIB_VERSION}")
+          deps=$(npm view "otplib@${release}" dependencies --json)
+
+          # The fixed list, plus every @otplib dependency of this release, so a
+          # package added later, such as @otplib/otp, is waited for too.
+          mapfile -t extra < <(jq -r 'keys[] | select(startswith("@otplib/"))' <<< "$deps")
+          mapfile -t all < <(printf '%s\n' "${packages[@]}" "${extra[@]}" | grep -vx otplib | sort -u)
+
+          for pkg in "${all[@]}"; do
+            # Packages otplib doesn't depend on ship in the same release.
+            spec=$(jq -r --arg pkg "$pkg" '.[$pkg] // empty' <<< "$deps")
+            wait_for "${pkg}@${spec:-$release}"
+          done
 
       - name: Install dependencies
         run: npm install
