@@ -9,7 +9,7 @@ services:
     volumes:
       - bun-1-node-modules:/workspace/node_modules
     working_dir: /workspace
-    command: sh -c "pnpm install --frozen-lockfile && bun test ./packages/*/src/*.bun.test.ts"
+    command: sh -c "pnpm install --frozen-lockfile && pnpm test:dist-bun"
 
   # Deno 1.x
   deno-1:
@@ -31,7 +31,8 @@ services:
         pnpm install --frozen-lockfile
         sed -i 's/"nodeModulesDir": "auto"/"nodeModulesDir": true/' deno.json
         sed -i 's/"version": "5"/"version": "3"/' deno.lock
-        deno test --allow-read --no-check --unstable-sloppy-imports packages/*/src/*.deno.test.ts
+        sed -i 's/deno test --allow-read --no-check/deno test --allow-read --no-check --unstable-sloppy-imports/g' deno.json
+        deno task test
 
   # Deno 2.x
   deno-2:
@@ -46,7 +47,7 @@ services:
     environment:
       - DENO_DIR=/deno-dir
     working_dir: /workspace
-    command: sh -c "pnpm install --frozen-lockfile && deno test --allow-read --no-check packages/*/src/*.deno.test.ts"
+    command: sh -c "pnpm install --frozen-lockfile && deno task test"
 
   # Node.js 22
   node-22:

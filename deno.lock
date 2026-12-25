@@ -2,8 +2,8 @@
   "version": "5",
   "specifiers": {
     "npm:@codecov/bundle-analyzer@^2.0.1": "2.0.1",
-    "npm:@noble/hashes@^2.0.1": "2.4.0",
-    "npm:@scure/base@2": "2.4.0",
+    "npm:@noble/hashes@^2.4.0": "2.4.0",
+    "npm:@scure/base@^2.4.0": "2.4.0",
     "npm:@types/node@^26.5.0": "26.6.2",
     "npm:@vitest/coverage-v8@^4.1.11": "4.1.11_vitest@4.1.11_@types+node@26.6.2_tsx@4.23.15_vite@8.3.0",
     "npm:fast-check@^4.10.0": "4.10.2",
@@ -1952,8 +1952,8 @@
   },
   "workspace": {
     "dependencies": [
-      "npm:@noble/hashes@^2.0.1",
-      "npm:@scure/base@2"
+      "npm:@noble/hashes@^2.4.0",
+      "npm:@scure/base@^2.4.0"
     ],
     "packageJson": {
       "dependencies": [

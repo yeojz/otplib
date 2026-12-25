@@ -18,4 +18,4 @@ COPY . .
 RUN pnpm install --frozen-lockfile
 
 # Default command (can be overridden)
-CMD ["deno", "test", "--allow-read", "--no-check", "packages/*/src/*.deno.test.ts"]
+CMD ["deno", "task", "test"]
