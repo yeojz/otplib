@@ -275,7 +275,7 @@ The module named in the error may also be `@noble/hashes`.
    const { generate, verify } = await import("otplib");
    ```
 
-2. Run Node.js 20.19+ or 22.12+ and later, and check that `--no-experimental-require-module` is not set
+2. Upgrade to Node.js 22.18.0 or later, the [minimum the packages declare](/guide/runtime-compatibility#node-js), and check that `--no-experimental-require-module` is not set. Node.js 20.19+ and 22.12+ can also `require()` ES modules, but they are below that minimum
 3. Remove or update the loader hook, or configure it to leave `node_modules` to Node.js
 
 ## Time-Related Issues
