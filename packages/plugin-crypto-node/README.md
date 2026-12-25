@@ -78,7 +78,7 @@ Use this plugin when:
 
 ## Platform Support
 
-- Node.js (all versions)
+- Node.js 22.18.0 and later
 - Not available in browsers (use `@otplib/plugin-crypto-web` instead)
 - Not available in edge runtimes (use `@otplib/plugin-crypto-web` instead)
 

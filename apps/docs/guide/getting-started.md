@@ -5,7 +5,7 @@ A guide to using `otplib` in your projects.
 ## Installation
 
 ::: info Runtime Compatibility
-otplib works across Node.js, Bun, Deno, and browsers. See [Runtime Compatibility](./runtime-compatibility) for detailed information on platform-specific setup and plugin recommendations.
+otplib works across Node.js 22.18.0 and later, Bun, Deno, and browsers. See [Runtime Compatibility](./runtime-compatibility) for detailed information on platform-specific setup and plugin recommendations.
 :::
 
 ### Install the Main Package (Recommended)
