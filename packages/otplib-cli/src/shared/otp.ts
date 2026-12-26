@@ -1,8 +1,10 @@
+import { createGuardrails } from "@otplib/core";
+import { generate, verify } from "@otplib/otp";
+import { base32 } from "@otplib/plugin-base32-scure";
 import { crypto } from "@otplib/plugin-crypto-node";
-import { generate, verify, createGuardrails } from "otplib";
 
 import type { OtpData } from "./types.js";
-import type { OTPGuardrailsConfig } from "otplib";
+import type { OTPGuardrailsConfig } from "@otplib/core";
 
 export async function generateOtp(
   data: OtpData,
@@ -19,6 +21,7 @@ export async function generateOtp(
       period: data.period,
       guardrails,
       crypto,
+      base32,
     });
   }
 
@@ -30,6 +33,7 @@ export async function generateOtp(
     counter: data.counter,
     guardrails,
     crypto,
+    base32,
   });
 }
 
@@ -50,6 +54,7 @@ export async function verifyOtp(
       period: data.period,
       guardrails,
       crypto,
+      base32,
     });
     return result.valid;
   }
@@ -63,6 +68,7 @@ export async function verifyOtp(
     counter: data.counter,
     guardrails,
     crypto,
+    base32,
   });
   return result.valid;
 }

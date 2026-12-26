@@ -170,6 +170,30 @@ Releases are managed by maintainers:
 2. **Version Bump**: Update package versions in `package.json` files as needed
 3. **Publish**: Trigger the **Publish to npm** workflow via `workflow_dispatch` (Actions tab) to build and publish packages. `pnpm run audit` (production dependencies) blocks every CI run and the publish dry run; tick `skip-audit` on the publish dispatch only for an explicitly accepted risk
 
+#### Adding a new package
+
+Releases publish only through npm trusted publishing (OIDC), with no npm token. npm can attach a trusted publisher only to a package that already exists, so before the first release that includes a new package, a maintainer publishes a placeholder for it once by hand. The publish workflow's dry run fails, before anything is published, if any package under `packages/` is not on npm yet.
+
+1. Publish a placeholder from an empty directory outside the repository, logged in to npm with 2FA. Replace `@otplib/example` with the package name:
+
+   ```bash
+   cd "$(mktemp -d)"
+   npm init -y --scope=@otplib > /dev/null
+   npm pkg set name=@otplib/example version=0.0.0 license=MIT \
+     description="Placeholder for setting up trusted publishing. Do not use." \
+     repository.type=git repository.url=git+https://github.com/yeojz/otplib.git
+   npm pkg delete main scripts keywords author
+   npm publish --access public
+   ```
+
+2. On npmjs.com, open the package's **Settings**, add a trusted publisher for GitHub Actions with repository `yeojz/otplib`, workflow `publish-packages.yml` and environment `production`, and allow `npm publish`. A new trusted publisher allows only `npm stage publish` by default, and the release publishes directly.
+3. Run the release within 2 days. npm expects a new trusted publisher's first publish within that window.
+4. After the release, deprecate the placeholder:
+
+   ```bash
+   npm deprecate @otplib/example@0.0.0 "Placeholder. Use a later version."
+   ```
+
 ## AI Usage Guidelines
 
 Code or other content generated in whole or in part using AI tools can be contributed to the project, provided that it satisfies the following conditions:

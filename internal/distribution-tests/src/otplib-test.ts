@@ -20,6 +20,10 @@ import type { TestContext } from "@repo/testing";
 import { TEST_SECRET_HOTP_BASE32 } from "@repo/testing";
 
 export type OtplibDistributionTestContext = TestContext<CryptoPlugin, Base32Plugin> & {
+  /**
+   * Suite name (default: "otplib Distribution")
+   */
+  label?: string;
   otplib: {
     generateSecret: typeof generateSecret;
     generateURI: typeof generateURI;
@@ -42,7 +46,7 @@ export function createOtplibDistributionTests(ctx: OtplibDistributionTestContext
   const { generateSecret, generateURI, generate, generateSync, verify, verifySync, TOTP, OTP } =
     otplib;
 
-  describe("otplib Distribution", () => {
+  describe(ctx.label ?? "otplib Distribution", () => {
     describe("generateSecret", () => {
       it("should generate a Base32-encoded secret", () => {
         const secret = generateSecret();

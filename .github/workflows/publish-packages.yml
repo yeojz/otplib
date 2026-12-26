@@ -85,6 +85,53 @@ jobs:
       - name: Dry run publish
         run: pnpm run release:packages-dry-run
 
+      # Releases publish only through trusted publishing (OIDC), and npm can
+      # attach a trusted publisher only to a package that already exists. A
+      # new package therefore needs a one-off placeholder published by a
+      # maintainer with 2FA first. Fail here, before anything is published,
+      # rather than leave a partial release whose dependents point at a
+      # package that never shipped.
+      #
+      # Only a confirmed 404 counts as missing. Any other failure (network,
+      # auth, registry outage) prints npm's own diagnostics and fails as a
+      # lookup error, so it is not mistaken for a package that needs a
+      # placeholder.
+      - name: Check every package exists on npm
+        run: |
+          missing=""
+          failed=""
+          err=$(mktemp)
+          for manifest in packages/*/package.json; do
+            if [ "$(jq -r '.private // false' "$manifest")" = "true" ]; then
+              continue
+            fi
+            name=$(jq -r '.name' "$manifest")
+            if out=$(npm view "$name" name --json 2> "$err"); then
+              continue
+            fi
+            code=$(jq -r '.error.code // empty' <<< "$out" 2> /dev/null || true)
+            if [ "$code" = "E404" ]; then
+              missing="$missing $name"
+            else
+              echo "::group::npm view $name failed (${code:-no error code})"
+              printf '%s\n' "$out"
+              cat "$err"
+              echo "::endgroup::"
+              failed="$failed $name"
+            fi
+          done
+
+          if [ -n "$failed" ]; then
+            echo "::error::Could not look up on npm:$failed. This is a registry or network error, not a missing package; see the npm output above, then re-run."
+            exit 1
+          fi
+
+          if [ -n "$missing" ]; then
+            echo "::error::Not yet on npm:$missing. Publish a placeholder for each and add its trusted publisher (see CONTRIBUTING.md, \"Adding a new package\"), then re-run."
+            exit 1
+          fi
+          echo "All packages exist on npm."
+
   publish:
     environment: production
     name: Publish (Packages)
@@ -143,9 +190,9 @@ jobs:
 
       # Auth is via npm trusted publishing (OIDC): id-token: write above lets
       # pnpm exchange the workflow's OIDC token for a short-lived publish
-      # token, so no NPM_TOKEN secret is required. pnpm 11 no longer reads
-      # npm_config_* environment variables, so provenance is requested with an
-      # explicit --provenance flag in the release script.
+      # token for each package, so no NPM_TOKEN secret is required. pnpm 11
+      # no longer reads npm_config_* environment variables, so provenance is
+      # requested with an explicit --provenance flag in the release script.
       - name: Publish to npm
         run: pnpm run release:packages
 

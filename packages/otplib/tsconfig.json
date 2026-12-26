@@ -10,6 +10,7 @@
       "@otplib/uri": ["../uri/src"],
       "@otplib/hotp": ["../hotp/src"],
       "@otplib/totp": ["../totp/src"],
+      "@otplib/otp": ["../otp/src"],
       "@otplib/plugin-crypto-noble": ["../plugin-crypto-noble/src"],
       "@otplib/plugin-crypto-web": ["../plugin-crypto-web/src"],
       "@otplib/plugin-base32-scure": ["../plugin-base32-scure/src"],

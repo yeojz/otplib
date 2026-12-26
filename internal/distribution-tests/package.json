@@ -15,6 +15,7 @@
     "@otplib/hotp": "workspace:*",
     "@otplib/totp": "workspace:*",
     "@otplib/uri": "workspace:*",
+    "@otplib/otp": "workspace:*",
     "otplib": "workspace:*",
     "@otplib/plugin-base32-scure": "workspace:*",
     "@otplib/plugin-crypto-node": "workspace:*",

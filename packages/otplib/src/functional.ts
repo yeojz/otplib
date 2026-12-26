@@ -1,59 +1,31 @@
-import { generateSecret as generateSecretCore, ConfigurationError } from "@otplib/core";
+/**
+ * Functional API
+ *
+ * Each function calls `@otplib/otp` with the default crypto and Base32
+ * plugins filled in for any the caller leaves out.
+ */
 import {
-  generate as generateHOTP,
-  generateSync as generateHOTPSync,
-  verify as verifyHOTP,
-  verifySync as verifyHOTPSync,
-} from "@otplib/hotp";
-import {
-  generate as generateTOTP,
-  generateSync as generateTOTPSync,
-  verify as verifyTOTP,
-  verifySync as verifyTOTPSync,
-} from "@otplib/totp";
-import { generateTOTP as generateTOTPURI, generateHOTP as generateHOTURI } from "@otplib/uri";
+  generate as generateCore,
+  generateSecret as generateSecretCore,
+  generateSync as generateSyncCore,
+  generateURI as generateURICore,
+  verify as verifyCore,
+  verifySync as verifySyncCore,
+} from "@otplib/otp";
 
 import {
-  defaultCrypto,
-  defaultBase32,
-  normalizeGenerateOptions,
-  normalizeVerifyOptions,
+  withDefaultGenerateOptions,
+  withDefaultSecretOptions,
+  withDefaultVerifyOptions,
 } from "./defaults.js";
 
-import type {
-  OTPGenerateOptions,
-  OTPVerifyOptions,
-  OTPStrategy,
-  StrategyHandlers,
-} from "./types.js";
+import type { OTPGenerateOptions, OTPVerifyOptions, OTPStrategy } from "./types.js";
 import type { CryptoPlugin, Base32Plugin, Digits, HashAlgorithm } from "@otplib/core";
-import type { VerifyResult as HOTPVerifyResult } from "@otplib/hotp";
-import type { VerifyResult as TOTPVerifyResult } from "@otplib/totp";
+import type { VerifyResult } from "@otplib/otp";
 
 export type { OTPStrategy };
 
-export type VerifyResult = TOTPVerifyResult | HOTPVerifyResult;
-
-function executeByStrategy<T>(
-  strategy: OTPStrategy,
-  counter: number | undefined,
-  handlers: StrategyHandlers<T>,
-): T {
-  if (strategy === "totp") {
-    return handlers.totp();
-  }
-  if (strategy === "hotp") {
-    if (counter === undefined) {
-      throw new ConfigurationError(
-        "Counter is required for HOTP strategy. Example: { strategy: 'hotp', counter: 0 }",
-      );
-    }
-    return handlers.hotp(counter);
-  }
-  throw new ConfigurationError(
-    `Unknown OTP strategy: ${strategy}. Valid strategies are 'totp' or 'hotp'.`,
-  );
-}
+export type { VerifyResult };
 
 /**
  * Generate a random secret key for use with OTP
@@ -98,9 +70,7 @@ export function generateSecret(options?: {
    */
   base32?: Base32Plugin;
 }): string {
-  const { crypto = defaultCrypto, base32 = defaultBase32, length = 20 } = options || {};
-
-  return generateSecretCore({ crypto, base32, length });
+  return generateSecretCore(withDefaultSecretOptions(options));
 }
 
 /**
@@ -158,21 +128,7 @@ export function generateURI(options: {
   period?: number;
   counter?: number;
 }): string {
-  const {
-    strategy = "totp",
-    issuer,
-    label,
-    secret,
-    algorithm = "sha1",
-    digits = 6,
-    period = 30,
-    counter,
-  } = options;
-
-  return executeByStrategy(strategy, counter, {
-    totp: () => generateTOTPURI({ issuer, label, secret, algorithm, digits, period }),
-    hotp: (counter) => generateHOTURI({ issuer, label, secret, algorithm, digits, counter }),
-  });
+  return generateURICore(options);
 }
 
 /**
@@ -219,26 +175,7 @@ export function generateURI(options: {
  * ```
  */
 export async function generate(options: OTPGenerateOptions): Promise<string> {
-  const opts = normalizeGenerateOptions(options);
-  const { secret, crypto, base32, algorithm, digits, hooks } = opts;
-  const commonOptions = { secret, crypto, base32, algorithm, digits, hooks };
-
-  return executeByStrategy(opts.strategy, opts.counter, {
-    totp: () =>
-      generateTOTP({
-        ...commonOptions,
-        period: opts.period,
-        epoch: opts.epoch,
-        t0: opts.t0,
-        guardrails: opts.guardrails,
-      }),
-    hotp: (counter) =>
-      generateHOTP({
-        ...commonOptions,
-        counter,
-        guardrails: opts.guardrails,
-      }),
-  });
+  return generateCore(withDefaultGenerateOptions(options));
 }
 
 /**
@@ -262,26 +199,7 @@ export async function generate(options: OTPGenerateOptions): Promise<string> {
  * ```
  */
 export function generateSync(options: OTPGenerateOptions): string {
-  const opts = normalizeGenerateOptions(options);
-  const { secret, crypto, base32, algorithm, digits, hooks } = opts;
-  const commonOptions = { secret, crypto, base32, algorithm, digits, hooks };
-
-  return executeByStrategy(opts.strategy, opts.counter, {
-    totp: () =>
-      generateTOTPSync({
-        ...commonOptions,
-        period: opts.period,
-        epoch: opts.epoch,
-        t0: opts.t0,
-        guardrails: opts.guardrails,
-      }),
-    hotp: (counter) =>
-      generateHOTPSync({
-        ...commonOptions,
-        counter,
-        guardrails: opts.guardrails,
-      }),
-  });
+  return generateSyncCore(withDefaultGenerateOptions(options));
 }
 
 /**
@@ -334,29 +252,7 @@ export function generateSync(options: OTPGenerateOptions): string {
  * ```
  */
 export async function verify(options: OTPVerifyOptions): Promise<VerifyResult> {
-  const opts = normalizeVerifyOptions(options);
-  const { secret, token, crypto, base32, algorithm, digits, hooks } = opts;
-  const commonOptions = { secret, token, crypto, base32, algorithm, digits, hooks };
-
-  return executeByStrategy(opts.strategy, opts.counter, {
-    totp: () =>
-      verifyTOTP({
-        ...commonOptions,
-        period: opts.period,
-        epoch: opts.epoch,
-        t0: opts.t0,
-        epochTolerance: opts.epochTolerance,
-        afterTimeStep: opts.afterTimeStep,
-        guardrails: opts.guardrails,
-      }),
-    hotp: (counter) =>
-      verifyHOTP({
-        ...commonOptions,
-        counter,
-        counterTolerance: opts.counterTolerance,
-        guardrails: opts.guardrails,
-      }),
-  });
+  return verifyCore(withDefaultVerifyOptions(options));
 }
 
 /**
@@ -381,27 +277,5 @@ export async function verify(options: OTPVerifyOptions): Promise<VerifyResult> {
  * ```
  */
 export function verifySync(options: OTPVerifyOptions): VerifyResult {
-  const opts = normalizeVerifyOptions(options);
-  const { secret, token, crypto, base32, algorithm, digits, hooks } = opts;
-  const commonOptions = { secret, token, crypto, base32, algorithm, digits, hooks };
-
-  return executeByStrategy(opts.strategy, opts.counter, {
-    totp: () =>
-      verifyTOTPSync({
-        ...commonOptions,
-        period: opts.period,
-        epoch: opts.epoch,
-        t0: opts.t0,
-        epochTolerance: opts.epochTolerance,
-        afterTimeStep: opts.afterTimeStep,
-        guardrails: opts.guardrails,
-      }),
-    hotp: (counter) =>
-      verifyHOTPSync({
-        ...commonOptions,
-        counter,
-        counterTolerance: opts.counterTolerance,
-        guardrails: opts.guardrails,
-      }),
-  });
+  return verifySyncCore(withDefaultVerifyOptions(options));
 }
