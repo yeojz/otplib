@@ -83,12 +83,15 @@ export type OTPClassOptions = Omit<BaseOTPClassOptions, keyof OTPPlugins> & {
 export class OTP extends BaseOTP {
   // generate and verify use the defaults for a `null` plugin, but
   // generateSecret has always rejected one, so it keeps its own copy.
-  readonly #secretPlugins: OTPPlugins;
+  declare private readonly secretPlugins: OTPPlugins;
 
   constructor(options: OTPClassOptions = {}) {
     const defaults = withDefaultClassOptions(options);
     super(defaults.options);
-    this.#secretPlugins = defaults.secretPlugins;
+    // A plain property rather than a #private field, so generateSecret still
+    // works on an instance reached through a Proxy or Object.create, as it did
+    // before. Non-enumerable, so the instance's own keys are unchanged.
+    Object.defineProperty(this, "secretPlugins", { value: defaults.secretPlugins });
   }
 
   /**
@@ -100,6 +103,6 @@ export class OTP extends BaseOTP {
    * @throws {Base32PluginMissingError} If the Base32 plugin was given as `null`
    */
   override generateSecret(length: number = 20): string {
-    return generateSecret({ ...this.#secretPlugins, length });
+    return generateSecret({ ...this.secretPlugins, length });
   }
 }
