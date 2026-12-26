@@ -13,12 +13,13 @@ import {
   AlgorithmError as CoreAlgorithmError,
   AlgorithmUnsupportedError as CoreAlgorithmUnsupportedError,
   HMACError as CoreHMACError,
+  // Not re-exported by otplib, so these come from core
+  Base32PluginMissingError,
+  CryptoPluginMissingError,
 } from "@otplib/core";
 import {
   AlgorithmError,
   AlgorithmUnsupportedError,
-  Base32PluginMissingError,
-  CryptoPluginMissingError,
   HMACError,
   generateSecret,
   generateURI,
@@ -244,6 +245,35 @@ describe("null plugins", () => {
       await otp.generate({ secret: TEST_SECRET_GUARDRAILS });
       expect(reads).toBe(1);
     });
+  });
+
+  // Methods run with `this` set to the wrapper, not the instance, so state
+  // kept in a #private field can't be read. On main every method worked.
+  describe.each([
+    ["a Proxy", (otp: OTP) => new Proxy(otp, {})],
+    ["Object.create", (otp: OTP) => Object.create(otp) as OTP],
+  ])("an OTP reached through %s", (_, wrap) => {
+    it("generates a secret", () => {
+      expect(wrap(new OTP()).generateSecret()).toMatch(/^[A-Z2-7]{32}$/);
+    });
+
+    it("still rejects a null plugin in generateSecret", () => {
+      const nullPlugin = null as unknown as undefined;
+      expect(() => wrap(new OTP({ crypto: nullPlugin })).generateSecret()).toThrow(
+        CryptoPluginMissingError,
+      );
+    });
+
+    it("generates and verifies a token", async () => {
+      const otp = wrap(new OTP());
+      const epoch = 1_700_000_000;
+      const token = await otp.generate({ secret: TEST_SECRET_GUARDRAILS, epoch });
+      expect((await otp.verify({ secret: TEST_SECRET_GUARDRAILS, epoch, token })).valid).toBe(true);
+    });
+  });
+
+  it("keeps the same own enumerable keys on an OTP instance as before", () => {
+    expect(Object.keys(new OTP())).toEqual(["strategy", "crypto", "base32", "guardrails"]);
   });
 
   it("the OTP class's generateSecret uses the plugins it was given", () => {
