@@ -72,18 +72,21 @@ describe("defaults", () => {
     });
 
     it("withDefaultClassOptions fills both plugins when they are null, for generate and verify", () => {
-      const result = withDefaultClassOptions({ crypto: noPlugin, base32: noPlugin });
-      expect(result.crypto).toBe(defaultCrypto);
-      expect(result.base32).toBe(defaultBase32);
+      const { options, secretPlugins } = withDefaultClassOptions({
+        crypto: noPlugin,
+        base32: noPlugin,
+      });
+      expect(options.crypto).toBe(defaultCrypto);
+      expect(options.base32).toBe(defaultBase32);
+      // generateSecret keeps the null, so the plugin check rejects it
+      expect(secretPlugins).toEqual({ crypto: null, base32: null });
     });
 
     it("withDefaultClassOptions keeps the fields the caller gives", () => {
       const guardrails = createGuardrails();
       expect(withDefaultClassOptions({ strategy: "hotp", guardrails, crypto, base32 })).toEqual({
-        strategy: "hotp",
-        guardrails,
-        crypto,
-        base32,
+        options: { strategy: "hotp", guardrails, crypto, base32 },
+        secretPlugins: { crypto, base32 },
       });
     });
 

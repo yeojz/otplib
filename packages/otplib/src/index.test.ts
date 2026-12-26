@@ -210,6 +210,39 @@ describe("null plugins", () => {
     expect((await otp.verify({ secret: TEST_SECRET_GUARDRAILS, token })).valid).toBe(true);
   });
 
+  // On main each plugin was read once. A getter whose later reads differ, such
+  // as a one-shot loader, must still give generateSecret the caller's plugin.
+  describe.each([undefined, null])("a plugin getter that later returns %s", (later) => {
+    // Real HMAC, with all-zero random bytes so the secret shows which plugin ran
+    const plugin = new (class extends NobleCryptoPlugin {
+      override randomBytes(length: number): Uint8Array {
+        return new Uint8Array(length);
+      }
+    })();
+    let reads = 0;
+    const options = () => {
+      reads = 0;
+      return {
+        get crypto() {
+          reads++;
+          return reads === 1 ? plugin : (later as unknown as undefined);
+        },
+      };
+    };
+
+    it("is read once by generateSecret", () => {
+      expect(generateSecret(options())).toBe("A".repeat(32));
+      expect(reads).toBe(1);
+    });
+
+    it("is read once by the OTP class, for generateSecret and generate", async () => {
+      const otp = new OTP(options());
+      expect(otp.generateSecret()).toBe("A".repeat(32));
+      await otp.generate({ secret: TEST_SECRET_GUARDRAILS });
+      expect(reads).toBe(1);
+    });
+  });
+
   it("the OTP class's generateSecret uses the plugins it was given", () => {
     const randomBytes = vi.fn((length: number) => new Uint8Array(length));
     const crypto = { ...new NobleCryptoPlugin(), name: "custom", randomBytes } as never;

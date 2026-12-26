@@ -8,7 +8,7 @@
 
 import { OTP as BaseOTP, generateSecret } from "@otplib/otp";
 
-import { secretPluginsOrDefaults, withDefaultClassOptions } from "./defaults.js";
+import { withDefaultClassOptions } from "./defaults.js";
 
 import type { CryptoPlugin, Base32Plugin } from "@otplib/core";
 import type {
@@ -86,8 +86,9 @@ export class OTP extends BaseOTP {
   readonly #secretPlugins: OTPPlugins;
 
   constructor(options: OTPClassOptions = {}) {
-    super(withDefaultClassOptions(options));
-    this.#secretPlugins = secretPluginsOrDefaults(options);
+    const defaults = withDefaultClassOptions(options);
+    super(defaults.options);
+    this.#secretPlugins = defaults.secretPlugins;
   }
 
   /**

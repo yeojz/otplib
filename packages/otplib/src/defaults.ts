@@ -48,11 +48,8 @@ type OptionalPlugins = {
 /**
  * The caller's plugins, or the defaults where they are `null` or `undefined`
  */
-function pluginsOrDefaults(options: OptionalPlugins): OTPPlugins {
-  return {
-    crypto: options.crypto ?? defaultCrypto,
-    base32: options.base32 ?? defaultBase32,
-  };
+function pluginsOrDefaults({ crypto, base32 }: OptionalPlugins): OTPPlugins {
+  return { crypto: crypto ?? defaultCrypto, base32: base32 ?? defaultBase32 };
 }
 
 /**
@@ -60,16 +57,18 @@ function pluginsOrDefaults(options: OptionalPlugins): OTPPlugins {
  *
  * A `null` plugin is passed through, so the plugin check rejects it.
  */
-export function secretPluginsOrDefaults(options: OptionalPlugins): OTPPlugins {
+export function secretPluginsOrDefaults({ crypto, base32 }: OptionalPlugins): OTPPlugins {
   return {
-    crypto: options.crypto === undefined ? defaultCrypto : options.crypto,
-    base32: options.base32 === undefined ? defaultBase32 : options.base32,
+    crypto: crypto === undefined ? defaultCrypto : crypto,
+    base32: base32 === undefined ? defaultBase32 : base32,
   };
 }
 
 // The functions below read each field off the caller's object by name rather
 // than spreading it. A spread copies only own enumerable properties, so it
 // would drop fields that come from a getter on a class or from a prototype.
+// Each field is read exactly once, as otplib always has, so a getter that
+// returns something different on a later read can't change the result.
 
 export function withDefaultSecretOptions(
   options: ({ readonly length?: number } & OptionalPlugins) | undefined,
@@ -78,15 +77,22 @@ export function withDefaultSecretOptions(
   return { length: given.length, ...secretPluginsOrDefaults(given) };
 }
 
-export function withDefaultClassOptions(
-  options: WithOptionalPlugins<OTPClassOptions>,
-): EveryField<OTPClassOptions> {
+/**
+ * The class's options with the defaults filled in, plus the plugins its
+ * generateSecret uses, which treat `null` differently. Both come from one read
+ * of each plugin, so a getter can't give the two different plugins.
+ */
+export function withDefaultClassOptions(options: WithOptionalPlugins<OTPClassOptions>): {
+  options: EveryField<OTPClassOptions>;
+  secretPlugins: OTPPlugins;
+} {
+  const plugins: OptionalPlugins = { crypto: options.crypto, base32: options.base32 };
   const result: EveryField<OTPClassOptions> = {
     strategy: options.strategy,
     guardrails: options.guardrails,
-    ...pluginsOrDefaults(options),
+    ...pluginsOrDefaults(plugins),
   };
-  return result;
+  return { options: result, secretPlugins: secretPluginsOrDefaults(plugins) };
 }
 
 export function withDefaultGenerateOptions(
