@@ -82,27 +82,29 @@ You are responsible for confirming that the combination you run is covered by a 
 
 ### Requirements
 
-1. **Use the Node crypto plugin.** The default plugin in `otplib`, `@otplib/plugin-crypto-noble`, is a pure JavaScript implementation and is not a validated module. Pass the Node plugin explicitly:
+1. **Use `@otplib/totp` with the Node crypto plugin.** The main `otplib` package depends on `@otplib/plugin-crypto-noble`, a pure JavaScript implementation that is not a validated module. `otplib` installs and loads it even when you pass another crypto plugin. `@otplib/totp` has no default plugins, so you install only the ones you choose:
+
+   ```bash
+   npm install @otplib/totp @otplib/plugin-crypto-node @otplib/plugin-base32-scure
+   ```
 
    ```typescript
    import { crypto } from "@otplib/plugin-crypto-node";
-   import { generate, verify } from "otplib";
+   import { base32 } from "@otplib/plugin-base32-scure";
+   import { TOTP } from "@otplib/totp";
 
-   const token = await generate({ secret, crypto });
-   const result = await verify({ secret, token, crypto });
+   const totp = new TOTP({ crypto, base32 });
+   const secret = totp.generateSecret();
+
+   // One timestamp for both calls, so they can't fall in different 30-second steps
+   const epoch = Math.floor(Date.now() / 1000);
+   const token = await totp.generate({ secret, epoch });
+   const result = await totp.verify(token, { secret, epoch });
    ```
 
-   With the class API, use `OTP`, which keeps the default Base32 plugin:
+   For counter-based codes, use the `HOTP` class from `@otplib/hotp` with the same two plugins.
 
-   ```typescript
-   import { crypto } from "@otplib/plugin-crypto-node";
-   import { OTP } from "otplib";
-
-   const otp = new OTP({ crypto });
-   const token = await otp.generate({ secret });
-   ```
-
-   `TOTP` and `HOTP` have no default Base32 plugin. To use them with a Base32 secret, pass both: `new TOTP({ crypto, base32 })`.
+   If you stay on `otplib`, pass `crypto` from `@otplib/plugin-crypto-node` to every function call, or to the `OTP` constructor. That keeps the cryptography in OpenSSL, but `@otplib/plugin-crypto-noble` stays in your dependency tree.
 
 2. **Load a FIPS provider into Node.js.** Node.js linked statically or dynamically with OpenSSL 3 can load a compatible FIPS provider at runtime, so you do not need a special Node.js build. Node.js does not ship the provider itself. In outline:
 
@@ -125,7 +127,7 @@ You are responsible for confirming that the combination you run is covered by a 
    ```typescript
    import { getFips } from "node:crypto";
    import { crypto } from "@otplib/plugin-crypto-node";
-   import { generate, generateSecret } from "otplib";
+   import { generate } from "@otplib/totp";
 
    if (getFips() !== 1) {
      throw new Error("FIPS mode is not enabled");
@@ -133,7 +135,7 @@ You are responsible for confirming that the combination you run is covered by a 
 
    // Fails fast if the provider cannot compute this HMAC
    await generate({
-     secret: generateSecret({ crypto, length: 20 }),
+     secret: crypto.randomBytes(20),
      algorithm: "sha1",
      crypto,
    });
