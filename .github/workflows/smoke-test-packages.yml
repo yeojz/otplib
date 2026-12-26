@@ -67,8 +67,9 @@ jobs:
             jq -r 'if type == "array" then last else . end | strings' <<< "$out" 2> /dev/null || true
           }
 
+          # Sets found to the version it saw.
           wait_for() {
-            local spec="$1" found
+            local spec="$1"
             until found=$(resolve "$spec") && [ -n "$found" ]; do
               if (( SECONDS >= deadline )); then
                 echo "::error::Timed out waiting for ${spec} to appear on npm"
@@ -85,8 +86,14 @@ jobs:
           # latest would also match an older or placeholder version of a
           # dependency, so the dependency's own tag can't be trusted.
           wait_for "otplib@${OTPLIB_VERSION}"
-          release=$(resolve "otplib@${OTPLIB_VERSION}")
+          release="$found"
           deps=$(npm view "otplib@${release}" dependencies --json)
+
+          # Install exactly the release waited for. The install script resolves
+          # each package from OTPLIB_VERSION on its own, so a tag or range could
+          # pick up a release published after this step.
+          echo "OTPLIB_VERSION=${release}" >> "$GITHUB_ENV"
+          echo "Testing otplib ${release}"
 
           # The fixed list, plus every @otplib dependency of this release, so a
           # package added later, such as @otplib/otp, is waited for too.
