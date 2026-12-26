@@ -198,7 +198,10 @@ describe("null plugins", () => {
   });
 
   it("generate and verify use the defaults for a null plugin, functional and on the class", async () => {
-    const options = { secret: TEST_SECRET_GUARDRAILS, crypto: nullPlugin, base32: nullPlugin };
+    // A fixed epoch keeps every call in one time step, whatever the clock says
+    const epoch = 1_700_000_000;
+    const secret = TEST_SECRET_GUARDRAILS;
+    const options = { secret, epoch, crypto: nullPlugin, base32: nullPlugin };
     const token = await generate(options);
 
     expect(generateSync(options)).toBe(token);
@@ -206,8 +209,8 @@ describe("null plugins", () => {
     expect(verifySync({ ...options, token }).valid).toBe(true);
 
     const otp = new OTP({ crypto: nullPlugin, base32: nullPlugin });
-    expect(await otp.generate({ secret: TEST_SECRET_GUARDRAILS })).toBe(token);
-    expect((await otp.verify({ secret: TEST_SECRET_GUARDRAILS, token })).valid).toBe(true);
+    expect(await otp.generate({ secret, epoch })).toBe(token);
+    expect((await otp.verify({ secret, epoch, token })).valid).toBe(true);
   });
 
   // On main each plugin was read once. A getter whose later reads differ, such
