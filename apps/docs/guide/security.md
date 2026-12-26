@@ -94,8 +94,10 @@ You are responsible for confirming that the combination you run is covered by a 
    import { base32 } from "@otplib/plugin-base32-scure";
 
    const secret = generateSecret({ crypto, base32 });
-   const token = await generate({ secret, crypto, base32 });
-   const result = await verify({ secret, token, crypto, base32 });
+   // One timestamp for both calls, so they can't fall in different 30-second steps
+   const epoch = Math.floor(Date.now() / 1000);
+   const token = await generate({ secret, crypto, base32, epoch });
+   const result = await verify({ secret, token, crypto, base32, epoch });
    ```
 
    With the class API, pass the plugins once to the constructor: `new OTP({ crypto, base32 })`.

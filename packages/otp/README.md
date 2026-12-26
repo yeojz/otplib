@@ -25,8 +25,10 @@ import { base32 } from "@otplib/plugin-base32-scure";
 
 const secret = generateSecret({ crypto, base32 });
 
-const token = await generate({ secret, crypto, base32 });
-const result = await verify({ secret, token, crypto, base32 });
+// One timestamp for both calls, so they can't fall in different 30-second steps
+const epoch = Math.floor(Date.now() / 1000);
+const token = await generate({ secret, crypto, base32, epoch });
+const result = await verify({ secret, token, crypto, base32, epoch });
 console.log(result.valid); // true
 
 // HOTP
@@ -45,8 +47,10 @@ import { base32 } from "@otplib/plugin-base32-scure";
 const otp = new OTP({ crypto, base32 });
 
 const secret = otp.generateSecret();
-const token = await otp.generate({ secret });
-const result = await otp.verify({ secret, token });
+const epoch = Math.floor(Date.now() / 1000);
+const token = await otp.generate({ secret, epoch });
+const result = await otp.verify({ secret, token, epoch });
+console.log(result.valid); // true
 ```
 
 Leaving out either plugin is a type error. In plain JavaScript, `new OTP()` without a plugin throws `CryptoPluginMissingError` or `Base32PluginMissingError`.
