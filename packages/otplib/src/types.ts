@@ -10,12 +10,33 @@ import type {
   OTPGuardrails,
   OTPHooks,
 } from "@otplib/core";
-import type { HOTPOptions } from "@otplib/hotp";
-import type { TOTPOptions } from "@otplib/totp";
+import type { HOTPOptions, VerifyResult as HOTPVerifyResult } from "@otplib/hotp";
+import type { TOTPOptions, VerifyResult as TOTPVerifyResult } from "@otplib/totp";
 
 // Re-export OTP options for type-only usage
 export type { HOTPOptions };
 export type { TOTPOptions };
+export type { HOTPVerifyResult, TOTPVerifyResult };
+
+/**
+ * Result of `verify()`, `verifySync()` and `OTP#verify()`: the TOTP or HOTP
+ * verification result, depending on the strategy used.
+ *
+ * Narrow on `valid` to read `delta`. TOTP-only fields (`epoch`, `timeStep`)
+ * need a further check, such as `"timeStep" in result`, because HOTP results
+ * do not have them.
+ *
+ * @example
+ * ```ts
+ * import { verify, type OTPVerifyResult } from "otplib";
+ *
+ * const result: OTPVerifyResult = await verify({ secret, token });
+ * if (result.valid && "timeStep" in result) {
+ *   await db.saveLastTimeStep(userId, result.timeStep);
+ * }
+ * ```
+ */
+export type OTPVerifyResult = TOTPVerifyResult | HOTPVerifyResult;
 
 /**
  * OTP Strategy Type

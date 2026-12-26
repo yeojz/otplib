@@ -16,6 +16,7 @@ import {
 } from "./functional.js";
 
 import type { OTPStrategy } from "./functional.js";
+import type { OTPVerifyResult } from "./types.js";
 import type {
   CryptoPlugin,
   Digits,
@@ -24,13 +25,12 @@ import type {
   OTPGuardrails,
   OTPHooks,
 } from "@otplib/core";
-import type { VerifyResult as HOTPVerifyResult } from "@otplib/hotp";
-import type { VerifyResult as TOTPVerifyResult } from "@otplib/totp";
 
 /**
- * Combined verify result that works for both TOTP and HOTP
+ * Combined verify result that works for both TOTP and HOTP.
+ * Alias of {@link OTPVerifyResult}.
  */
-export type VerifyResult = TOTPVerifyResult | HOTPVerifyResult;
+export type VerifyResult = OTPVerifyResult;
 
 /**
  * Options for the OTP class

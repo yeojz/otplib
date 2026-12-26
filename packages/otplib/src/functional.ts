@@ -25,14 +25,17 @@ import type {
   OTPVerifyOptions,
   OTPStrategy,
   StrategyHandlers,
+  OTPVerifyResult,
 } from "./types.js";
 import type { CryptoPlugin, Base32Plugin, Digits, HashAlgorithm } from "@otplib/core";
-import type { VerifyResult as HOTPVerifyResult } from "@otplib/hotp";
-import type { VerifyResult as TOTPVerifyResult } from "@otplib/totp";
 
 export type { OTPStrategy };
 
-export type VerifyResult = TOTPVerifyResult | HOTPVerifyResult;
+/**
+ * Combined verify result that works for both TOTP and HOTP.
+ * Alias of {@link OTPVerifyResult}.
+ */
+export type VerifyResult = OTPVerifyResult;
 
 function executeByStrategy<T>(
   strategy: OTPStrategy,

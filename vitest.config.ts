@@ -68,6 +68,7 @@ export default defineConfig({
         "node_modules/",
         "dist/**",
         "**/*.test.{ts,tsx}",
+        "**/*.test-d.ts",
         "**/index-test.ts",
         "**/*.spec.ts",
         "**/*.d.ts",
