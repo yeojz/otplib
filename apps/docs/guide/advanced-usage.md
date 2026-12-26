@@ -213,7 +213,7 @@ const result1 = await verify({
   token: "123456",
 });
 
-if (result1.valid) {
+if (result1.valid && "timeStep" in result1) {
   // Save the time step for replay protection
   const timeStep = result1.timeStep; // e.g., 41152263
   await database.saveLastTimeStep(userId, timeStep);
@@ -241,15 +241,19 @@ console.log(result3.valid); // true - new token accepted
 
 #### Verification Return Value
 
-All successful TOTP verifications now include the `timeStep` property:
+All successful TOTP verifications now include the `timeStep` property.
+
+`verify()` and `verifySync()` from `otplib` return `OTPVerifyResult`, the union of the TOTP and HOTP results. Only TOTP results have `timeStep` and `epoch`, so check for them after `valid`. Import `OTPVerifyResult` to annotate the result; the root `VerifyResult` export is the TOTP-only result.
 
 ```typescript
-const result = await verify({
+import { verify, type OTPVerifyResult } from "otplib";
+
+const result: OTPVerifyResult = await verify({
   secret,
   token,
 });
 
-if (result.valid) {
+if (result.valid && "timeStep" in result) {
   console.log(result.timeStep); // 41152263 (the actual time step used)
   console.log(result.delta); // 0 (offset from current time step)
   console.log(result.epoch); // 1234578900 (Unix timestamp)
@@ -321,7 +325,7 @@ async function login(userId: string, token: string): Promise<boolean> {
     afterTimeStep: lastTimeStep, // Reject previously used time steps
   });
 
-  if (result.valid) {
+  if (result.valid && "timeStep" in result) {
     // Update last used time step to prevent reuse
     await db.updateLastTimeStep(userId, result.timeStep);
     return true;
@@ -364,7 +368,7 @@ async function verifyWithLock(userId: string, token: string) {
       afterTimeStep: user.lastTimeStep,
     });
 
-    if (result.valid) {
+    if (result.valid && "timeStep" in result) {
       await tx.users.update(userId, { lastTimeStep: result.timeStep });
     }
 
@@ -381,7 +385,7 @@ const result = await verify({
   token,
 });
 
-if (result.valid) {
+if (result.valid && "timeStep" in result) {
   console.log(result.timeStep); // 41152263 (the actual time step used)
   console.log(result.delta); // 0 (offset from current time step)
   console.log(result.epoch); // 1234578900 (Unix timestamp)
