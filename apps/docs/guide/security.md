@@ -82,7 +82,7 @@ You are responsible for confirming that the combination you run is covered by a 
 
 ### Requirements
 
-1. **Use `@otplib/totp` with the Node crypto plugin.** The main `otplib` package depends on `@otplib/plugin-crypto-noble`, a pure JavaScript implementation that is not a validated module. `otplib` installs and loads it even when you pass another crypto plugin. `@otplib/totp` has no default plugins, so you install only the ones you choose:
+1. **Use `@otplib/totp` with the Node crypto plugin.** The main `otplib` package depends on `@otplib/plugin-crypto-noble`, which uses the pure JavaScript library `@noble/hashes`. That library has been [independently audited](https://github.com/paulmillr/noble-hashes#security), but it is not FIPS 140 validated. `otplib` installs and loads it even when you pass another crypto plugin. `@otplib/totp` has no default plugins, so you install only the ones you choose:
 
    ```bash
    npm install @otplib/totp @otplib/plugin-crypto-node @otplib/plugin-base32-scure
