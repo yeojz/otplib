@@ -122,23 +122,21 @@ You are responsible for confirming that the combination you run is covered by a 
 
    On any version, confirm with your OpenSSL vendor or assessor that the provider you deploy, and the way Node.js uses it, meets your requirements.
 
-4. **Test the configuration at startup.** `getFips()` returns `1` when OpenSSL's default properties include `fips=yes`. It does not show that a FIPS provider is loaded, or that it is a validated build. A process can report `getFips() === 1` and still fail every HMAC with `ERR_OSSL_EVP_UNSUPPORTED`. Check both, using the algorithm and secret length you actually configure:
+4. **Test the configuration at startup.** `getFips()` returns `1` when OpenSSL's default properties include `fips=yes`. It does not show that a FIPS provider is loaded, or that it is a validated build. A process can report `getFips() === 1` and still fail every HMAC with `ERR_OSSL_EVP_UNSUPPORTED`. Check both, using the algorithm you actually configure. `generateSecret()` returns a 20-byte secret, so if your secrets have a different length, test with one of that length instead:
 
    ```typescript
    import { getFips } from "node:crypto";
    import { crypto } from "@otplib/plugin-crypto-node";
-   import { generate } from "@otplib/totp";
+   import { base32 } from "@otplib/plugin-base32-scure";
+   import { TOTP } from "@otplib/totp";
 
    if (getFips() !== 1) {
      throw new Error("FIPS mode is not enabled");
    }
 
    // Fails fast if the provider cannot compute this HMAC
-   await generate({
-     secret: crypto.randomBytes(20),
-     algorithm: "sha1",
-     crypto,
-   });
+   const totp = new TOTP({ crypto, base32, algorithm: "sha1" });
+   await totp.generate({ secret: totp.generateSecret() });
    ```
 
 ### Algorithm and Key Notes
