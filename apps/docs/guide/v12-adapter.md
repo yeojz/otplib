@@ -11,6 +11,10 @@ You are still recommended to do a full migration to use v13 directly for full co
 This adapter only exports the `authenticator`, `totp`, and `hotp` singleton instances and their classes. If you were importing specific utility functions directly from `otplib/core` or other internal paths in v12, those are not covered by this adapter.
 :::
 
+::: warning Node.js 22.18 or later
+The adapter has the same minimum Node.js version as every v13 package. It helps you move v12 code to v13; it doesn't add support for older Node.js versions. If you can't upgrade Node.js yet, you can stay on `otplib@12.0.1`.
+:::
+
 ## Overview of Changes
 
 v13 introduces a **complete rewrite** with the following major changes:
