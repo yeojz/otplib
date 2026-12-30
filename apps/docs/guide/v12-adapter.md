@@ -156,10 +156,14 @@ verify({ secret, token, crypto, base32 });
 const isValid = authenticator.verify({ token, secret }); // boolean
 
 // v13
-const result = await verify({ secret, token }); // { valid: boolean; delta?: number; epoch?: number }
+const result = await verify({ secret, token }); // OTPVerifyResult
 const isValid = result.valid;
-const delta = result.delta; // 0 = exact match, +/- for window offset
-const epoch = result.epoch; // Exact epoch (in seconds) of the period that matched
+if (result.valid) {
+  const delta = result.delta; // 0 = exact match, +/- for window offset
+  if ("epoch" in result) {
+    const epoch = result.epoch; // Exact epoch (in seconds) of the period that matched (TOTP only)
+  }
+}
 ```
 
 ### 5. Secret Format Changes
@@ -342,19 +346,16 @@ const uri = totp.toURI();
 v13 provides comprehensive types:
 
 ```typescript
-import type {
-  CryptoPlugin,
-  Base32Plugin,
-  HashAlgorithm,
-  Digits,
-  VerifyResult,
-  HOTPOptions,
-  TOTPOptions,
-} from "@otplib/core";
+import type { CryptoPlugin, Base32Plugin, HashAlgorithm, Digits } from "@otplib/core";
+import type { HOTPOptions } from "@otplib/hotp";
+import type { TOTPOptions } from "@otplib/totp";
+import type { OTPVerifyResult, TOTPVerifyResult, HOTPVerifyResult } from "otplib";
 
 // HashAlgorithm = "sha1" | "sha256" | "sha512"
-// Digits = 6 | 7 | 8
-// VerifyResult = { valid: boolean; delta?: number; epoch?: number }
+// Digits = number (RFC 4226/6238 use 6 to 8)
+// TOTPVerifyResult = { valid: true; delta: number; epoch: number; timeStep: number } | { valid: false }
+// HOTPVerifyResult = { valid: true; delta: number } | { valid: false }
+// OTPVerifyResult = TOTPVerifyResult | HOTPVerifyResult (returned by verify() from "otplib")
 ```
 
 ## Tolerance Changes

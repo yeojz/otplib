@@ -76,7 +76,7 @@ const secret = generateSecret();
 // Generate a TOTP token
 const token = await generate({ secret });
 
-// Verify a token — returns VerifyResult, not a boolean
+// Verify a token — returns OTPVerifyResult, not a boolean
 const result = await verify({ secret, token });
 console.log(result.valid); // true or false
 
@@ -104,7 +104,7 @@ const secret = otp.generateSecret();
 // Generate a TOTP token
 const token = await otp.generate({ secret });
 
-// Verify a token — returns VerifyResult, not a boolean
+// Verify a token — returns OTPVerifyResult, not a boolean
 const result = await otp.verify({ secret, token });
 console.log(result.valid); // true or false
 

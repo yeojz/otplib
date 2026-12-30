@@ -3,6 +3,9 @@ export type {
   TOTPOptions,
   OTPGenerateOptions as OTPFunctionalOptions,
   OTPVerifyOptions as OTPVerifyFunctionalOptions,
+  OTPVerifyResult,
+  TOTPVerifyResult,
+  HOTPVerifyResult,
 } from "./types.js";
 
 export {
@@ -31,6 +34,11 @@ export type {
   OTPGuardrails,
   OTPGuardrailsConfig,
 } from "@otplib/core";
+/**
+ * TOTP-only verify result, kept for compatibility in v13.
+ * `verify()`, `verifySync()` and `OTP#verify()` return {@link OTPVerifyResult};
+ * prefer that type for their results.
+ */
 export type { VerifyResult } from "@otplib/totp";
 
 export { HOTP } from "@otplib/hotp";

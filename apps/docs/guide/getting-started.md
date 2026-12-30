@@ -80,7 +80,7 @@ console.log("Token:", token); // e.g., "123456"
 // Verify a token
 const result = await verify({ secret, token });
 console.log("Valid:", result.valid); // true
-// result.epoch is available here for TOTP
+// result is an OTPVerifyResult; after checking result.valid and "epoch" in result, result.epoch holds the matched period (TOTP only)
 ```
 
 #### HOTP (HMAC-Based OTP)
