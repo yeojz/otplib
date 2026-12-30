@@ -77,7 +77,7 @@ Use this plugin when:
 
 Works in all environments:
 
-- Node.js (all versions)
+- Node.js 22.18.0 and later
 - Browsers (Chrome, Firefox, Safari, Edge)
 - Edge runtimes (Cloudflare Workers, Vercel Edge)
 - Deno

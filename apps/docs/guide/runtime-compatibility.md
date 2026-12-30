@@ -17,6 +17,8 @@ otplib is designed to work across multiple JavaScript runtimes. This guide cover
 
 ### Node.js
 
+**Minimum version:** Node.js 22.18.0, declared in the `engines` field of every package. On an older version, npm prints a warning and Yarn 1 stops the install.
+
 **Recommended:** `@otplib/plugin-crypto-node` - Best performance using native `node:crypto`
 
 ```typescript
@@ -31,7 +33,7 @@ const token = await generate({ secret, crypto, base32 });
 **Alternatives:**
 
 - `plugin-crypto-noble` - Pure JS, good for environments without native crypto
-- `plugin-crypto-web` - Works in Node.js 15+, uses Web Crypto API
+- `plugin-crypto-web` - Uses Web Crypto API
 
 ### Bun / Deno
 
