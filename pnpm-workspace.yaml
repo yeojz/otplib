@@ -7,7 +7,7 @@ packages:
 # literal ranges because Deno reads it and only understands "catalog:" from
 # Deno 2.8, while CI still runs Deno 1.x; keep the two in step when bumping.
 catalog:
-  "@scure/base": ^2.4.0
+  "@scure/base": ^2.5.1
   "@types/node": ^26.6.5
   tsdown: ^0.23.3
   typescript: ^6.0.3

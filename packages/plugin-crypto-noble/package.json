@@ -53,7 +53,7 @@
     "clean": "rm -rf dist .tsbuildinfo"
   },
   "dependencies": {
-    "@noble/hashes": "^2.4.0",
+    "@noble/hashes": "^2.5.1",
     "@otplib/core": "workspace:*"
   },
   "devDependencies": {
